@@ -34,7 +34,7 @@ test("Worker preserves APIs and short links while restoring SPA deep links", asy
   }
   const run = (path, method = "GET") =>
     worker.fetch(new Request("https://trimly.invalid" + path, { method }), env)
-  for (const route of [
+  const appRoutes = [
     "/sign-in",
     "/sign-up",
     "/settings",
@@ -43,7 +43,8 @@ test("Worker preserves APIs and short links while restoring SPA deep links", asy
     "/help",
     "/privacy",
     "/terms",
-  ]) {
+  ]
+  for (const route of appRoutes) {
     assert.equal(await (await run(route)).text(), "SPA")
     assert.deepEqual(apiCalls.at(-1), [
       "/api/urls" + route,
@@ -62,7 +63,8 @@ test("Worker preserves APIs and short links while restoring SPA deep links", asy
   assert.equal(await (await run("/settings/profile-security")).text(), "SPA")
   assert.deepEqual(assetCalls.at(-1), ["/settings/profile-security", "GET"])
   status = 302
-  for (const route of ["/trimly", "/about"]) {
+  for (const route of ["/trimly", ...appRoutes]) {
+    const assetCount = assetCalls.length
     const redirect = await run(route + "?source=test")
     assert.equal(redirect.status, 302)
     assert.equal(
@@ -75,7 +77,10 @@ test("Worker preserves APIs and short links while restoring SPA deep links", asy
       "GET",
       "manual",
     ])
+    assert.equal(assetCalls.length, assetCount)
   }
+  status = 410
+  assert.equal((await run("/help")).status, 410)
   status = 503
   assert.equal((await run("/sign-in")).status, 503)
 })

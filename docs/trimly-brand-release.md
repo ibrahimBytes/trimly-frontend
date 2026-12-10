@@ -62,3 +62,100 @@ does not restore that split. Recheck the live home, main asset references,
 auth behavior, and short-link Location. Revert the frontend Git changes
 separately if needed to prevent redeployment. A Git revert by itself is not
 an immediate Cloudflare rollback.
+
+## Isolated Cloudflare Preview and GitHub checks
+
+The review workflow does not deploy production. It runs TypeScript, the Worker
+unit tests, and the build without Cloudflare credentials. A same-repository
+pull request from the branding branch only uploads a Preview when the
+`trimly-preview-approved` label is explicitly applied. The gated job checks
+out the exact head SHA; remove and reapply the label to preview an updated SHA.
+Protect access to the `trimly-preview` GitHub environment as permitted by
+the repository plan. Do not use `pull_request_target` or enable production
+Workers Builds. GitHub requires a workflow to exist on the default branch for
+manual dispatch, so the first preview can be uploaded from the trusted review
+checkout by an authenticated operator without merging it.
+
+Before starting, provision or identify a staging backend and a separate
+database, cache, analytics and account data. Do not reuse or copy production
+users, tokens or data. For a remote Preview, configure Cloudflare Access and
+authorize intended reviewers first; Preview URLs are public by default.
+In GitHub's `trimly-preview` environment set these non-secret variables:
+
+- `TRIMLY_PREVIEW_BACKEND_ORIGIN`: the dedicated staging HTTPS origin.
+- `TRIMLY_PREVIEW_GOOGLE_CLIENT_ID`: the staging Google OAuth Web client ID.
+  Authorize the stable Preview URL as a JavaScript origin and configure the
+  staging backend to validate that same client ID. Use a designated test user.
+- `TRIMLY_PREVIEW_ACCESS_READY=true`: set only after verifying Access on the
+  Preview hostname. This is an operator assertion, not an Access policy.
+
+Store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment's
+secrets, never in Git or chat. Scope the token to the intended account and
+minimum Preview-required permissions. Cloudflare's Workers Scripts Edit
+permission can also allow production changes, so keep it out of build/test
+jobs and do not grant it to unreviewed branches or forks.
+
+An authenticated operator can also set the three variables locally (use
+`VITE_GOOGLE_CLIENT_ID` for the build) and start the first Preview:
+
+```sh
+npm ci
+node scripts/prepare-worker-preview.mjs
+npm run build
+npx --yes wrangler@4.172.1 preview --config wrangler.preview.generated.json --name brand-review
+```
+
+This uses native Worker Previews, not a production deploy. Capture the
+immutable Preview deployment URL, stable alias, and exact Git commit in the
+release record. Never promote a Preview build that uses the staging OAuth
+client or staging origin.
+
+### Read-only production inventory
+
+From an authenticated trusted checkout, use Wrangler or the Cloudflare
+dashboard. Share only IDs/percentages and variable names/types, never values.
+
+```sh
+npx --yes wrangler@4.172.1 deployments status --name trimly --json
+npx --yes wrangler@4.172.1 versions list --name trimly --json
+```
+
+Record the full serving version IDs, percentages, deployment timestamp,
+whether each version is retained and rollback-eligible, and binding types.
+A version listed most recently (such as the reported prefix `ddce150f`)
+is not proof that it serves traffic. A split deployment needs the original
+percentages recorded before either version is changed. Do not invoke rollback
+to test eligibility. Check version retention and the continued availability
+of bound resources. Confirm variables and secret **names** in the dashboard;
+keep the production origin, asset binding and compatibility settings intact.
+
+### Alias-collision gate
+
+The isolated backend blocked reserved alias creation but returned HTTP 500
+rather than a client error in the test. Treat this as a release gate until
+the behavior is checked on staging and corrected or explicitly accepted.
+Do not probe it by creating links on production. No backend change is
+included in this frontend branch.
+
+The current backend rejects reserved aliases case-insensitively. Exercise
+each app route with no legacy link and then confirm regular custom links
+and existing colliding legacy links still redirect. The Worker tries the
+origin first and only falls back to the SPA on 404 for a known route. For
+a legacy alias that returns 302, keeping the existing short link working
+takes priority over a direct app route at the same path. Record and resolve
+any actual conflicting alias before promotion; do not rename or delete a
+production short link as part of a preview test.
+
+### Manual production promotion only
+
+Keep production credentials and live-changing commands out of the preview
+workflow. Once the exact preview commit passes all release gates, confirm the
+rollback target and unchanged production traffic, and obtain explicit release
+approval. The operator can then build the approved commit using the **production**
+OAuth configuration and upload the version without sending traffic to it.
+Inspect the uploaded production configuration before promotion. Use a separate
+manual deployment action to assign production traffic to that specific full
+version ID. Do not run an automatic deployment on push or merge. Recheck the
+home, assets, Google and email authentication, redirect and analytics before
+calling the release complete. If needed, restore the recorded deployment as
+described in Rollback above. SEO/indexing is a separate phase.

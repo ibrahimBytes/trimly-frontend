@@ -1,0 +1,71 @@
+name: Trimly preview and checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm exec --no -- tsc --noEmit
+      - run: node --test tests/unit/*.test.mjs
+      - run: npm run build
+
+  preview:
+    needs: checks
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/review/trimly-brand-integration') ||
+      (github.event_name == 'pull_request' && github.event.action == 'labeled' &&
+      github.event.label.name == 'trimly-preview-approved' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'review/trimly-brand-integration')
+    environment: trimly-preview
+    concurrency:
+      group: trimly-brand-preview
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Require an isolated backend and Google configuration
+        env:
+          TRIMLY_PREVIEW_BACKEND_ORIGIN: ${{ vars.TRIMLY_PREVIEW_BACKEND_ORIGIN }}
+          TRIMLY_PREVIEW_ACCESS_READY: ${{ vars.TRIMLY_PREVIEW_ACCESS_READY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.TRIMLY_PREVIEW_GOOGLE_CLIENT_ID }}
+        run: |
+          node scripts/prepare-worker-preview.mjs
+          npm run build
+      - name: Install the preview CLI
+        run: npm install --prefix "$RUNNER_TEMP/trimly-wrangler" --no-save wrangler@4.172.1
+      - name: Upload the isolated Cloudflare Preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          "$RUNNER_TEMP/trimly-wrangler/node_modules/.bin/wrangler" preview \
+            --config wrangler.preview.generated.json \
+            --name brand-review --json > "$RUNNER_TEMP/trimly-preview.json"
+          url="$(jq -er '.preview.urls[0] | select(type == "string" and startswith("https://"))' "$RUNNER_TEMP/trimly-preview.json")"
+          printf 'Trimly Cloudflare Preview: %s\n\nCommit: %s\n' "$url" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

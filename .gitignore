@@ -49,3 +49,6 @@ test-client.sh
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Generated for isolated Cloudflare Previews
+/wrangler.preview.generated.json
