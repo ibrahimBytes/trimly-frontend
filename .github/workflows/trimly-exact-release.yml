@@ -1,0 +1,46 @@
+name: Trimly exact release verification
+on:
+  push:
+    branches: [ci/trimly-exact-release-20261210]
+    paths: [.github/workflows/trimly-exact-release.yml]
+permissions:
+  contents: read
+jobs:
+  exact-shas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the reviewed backend
+        uses: actions/checkout@v4
+        with:
+          repository: ibrahimBytes/trimly
+          ref: 878d4b8b9d48faf2811833f99c74fa3694ccd154
+          path: backend
+          persist-credentials: false
+      - name: Check out the reviewed frontend
+        uses: actions/checkout@v4
+        with:
+          ref: 8c9a8a0e3d3784561cee18ab2a1050c42b835e38
+          path: frontend
+          persist-credentials: false
+      - name: Assert immutable source inputs
+        run: |
+          test "$(git -C backend rev-parse HEAD)" = "878d4b8b9d48faf2811833f99c74fa3694ccd154"
+          test "$(git -C frontend rev-parse HEAD)" = "8c9a8a0e3d3784561cee18ab2a1050c42b835e38"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run backend tests
+        working-directory: backend
+        run: bash ./mvnw -B test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run type checks, Worker tests and frontend build
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsc --noEmit
+          node --test tests/unit/*.test.mjs
+          npm run build
