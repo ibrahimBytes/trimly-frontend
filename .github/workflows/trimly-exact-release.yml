@@ -9,6 +9,23 @@ jobs:
   exact-shas:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: trimly
+          POSTGRES_USER: trimly
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U trimly -d trimly"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
     steps:
       - name: Check out the reviewed backend
         uses: actions/checkout@v4
@@ -46,3 +63,33 @@ jobs:
           npx --no-install tsc --noEmit
           node --test tests/unit/*.test.mjs
           npm run build
+      - name: Start isolated backend for browser tests
+        working-directory: backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/trimly
+          SPRING_DATASOURCE_USERNAME: trimly
+          SPRING_DATASOURCE_PASSWORD: ephemeral-ci-only
+          SPRING_DATA_REDIS_URL: redis://127.0.0.1:6379
+          TRIMLY_URL_CACHE_ENABLED: 'true'
+          TRIMLY_KAFKA_ANALYTICS_ENABLED: 'false'
+          MANAGEMENT_HEALTH_REDIS_ENABLED: 'true'
+          APP_PUBLIC_BASE_URL: http://localhost:8080
+          RATE_LIMIT: '100'
+        run: |
+          set -e
+          export JWT_SECRET="$(openssl rand -hex 48)"
+          mvn -B -DskipTests package
+          nohup java -jar target/URL-Shortener-0.0.1-SNAPSHOT.jar > "$RUNNER_TEMP/trimly-backend.log" 2>&1 </dev/null &
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then exit 0; fi
+            sleep 2
+          done
+          echo "Isolated backend did not become healthy."
+          exit 1
+      - name: Run complete Chromium regression suite
+        working-directory: frontend
+        env:
+          VITE_GOOGLE_CLIENT_ID: 348248999382-laf888ld20k50rbq4ogplbop4hsejvn6.apps.googleusercontent.com
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run test:e2e -- --workers=1
