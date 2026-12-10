@@ -654,7 +654,7 @@ function LinkAnalyticsPanel({
           <p className="mt-1 text-[11px] text-[#86868B]">Daily clicks</p>
         </div>
 
-        {points.length === 0 ? (
+        {points.every((point) => point.clicks === 0) ? (
           <div
             className="
               flex

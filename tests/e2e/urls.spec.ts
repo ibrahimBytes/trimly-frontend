@@ -36,12 +36,21 @@ test.describe("URL lifecycle", () => {
 
     const shortUrlValue = shortUrl!.replace("View details for ", "")
     expect(shortUrlValue).not.toContain("/api/urls/")
+    await page.getByRole("button", { name: "Analytics", exact: true }).click()
+    await expect(page.getByText("No click activity yet", { exact: true })).toBeVisible()
     const redirectResponse = await page.request.get(
       `http://localhost:8080/api/urls/${shortUrlValue.split("/").pop()}`,
       { maxRedirects: 0 },
     )
     expect(redirectResponse.status()).toBe(302)
     expect(redirectResponse.headers()["location"]).toBe(destination)
+
+    await page.reload()
+    await page.getByRole("button", { name: "Analytics", exact: true }).click()
+    const activity = page.getByText("Click activity", { exact: true })
+    await expect(activity).toBeVisible()
+    await expect(page.getByText("No click activity yet", { exact: true })).toHaveCount(0)
+    await expect(page.getByText("Analytics unavailable", { exact: true })).toHaveCount(0)
   })
 
   test("empty dashboard shows the empty state for a new account", async ({
