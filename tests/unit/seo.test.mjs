@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { readFileSync } from "node:fs"
 import worker from "../../src/worker.ts"
 
 const origin = "https://trimly.s-ibrahim-devx.workers.dev"
@@ -70,4 +71,12 @@ test("existing short-link redirects keep destinations and opt out of indexing", 
   assert.equal(redirect.status, 302)
   assert.equal(redirect.headers.get("location"), "https://github.com/ibrahimBytes/trimly")
   assert.equal(redirect.headers.get("x-robots-tag"), "noindex")
+})
+
+
+test("Cloudflare sends API posts and arbitrary short codes to the Worker, not the SPA", () => {
+  const config = JSON.parse(readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8"))
+  assert.deepEqual(config.assets.run_worker_first, [
+    "/*", "!/assets/*", "!/brand/*", "!/footer-bg.png",
+  ])
 })

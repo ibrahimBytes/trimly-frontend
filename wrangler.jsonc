@@ -16,27 +16,10 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": [
-      "/",
-      "/workspace/*",
-      "/sitemap.xml",
-      "/robots.txt",
-      "/sign-in",
-      "/sign-in/",
-      "/sign-up",
-      "/sign-up/",
-      "/about",
-      "/about/",
-      "/analytics",
-      "/analytics/",
-      "/settings",
-      "/settings/*",
-      "/links/*",
-      "/help",
-      "/help/",
-      "/privacy",
-      "/privacy/",
-      "/terms",
-      "/terms/"
+      "/*",
+      "!/assets/*",
+      "!/brand/*",
+      "!/footer-bg.png"
     ]
   }
 }
