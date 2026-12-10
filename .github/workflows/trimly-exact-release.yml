@@ -33,7 +33,9 @@ jobs:
           java-version: '21'
       - name: Run backend tests
         working-directory: backend
-        run: bash ./mvnw -B test
+        run: |
+          mvn --version
+          mvn -B test
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
