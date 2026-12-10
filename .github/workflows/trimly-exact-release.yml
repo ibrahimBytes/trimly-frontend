@@ -37,13 +37,13 @@ jobs:
       - name: Check out the reviewed frontend
         uses: actions/checkout@v4
         with:
-          ref: 551a1cb5b9fda6511e137a25b7e5631431a7ea78
+          ref: 34e9627ead1510d64598b3964e1ec8abf60765fa
           path: frontend
           persist-credentials: false
       - name: Assert immutable source inputs
         run: |
           test "$(git -C backend rev-parse HEAD)" = "d5297e5424fee7193914d4fed1080b985113681a"
-          test "$(git -C frontend rev-parse HEAD)" = "551a1cb5b9fda6511e137a25b7e5631431a7ea78"
+          test "$(git -C frontend rev-parse HEAD)" = "34e9627ead1510d64598b3964e1ec8abf60765fa"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
