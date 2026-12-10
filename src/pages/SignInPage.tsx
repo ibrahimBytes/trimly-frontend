@@ -1,3 +1,4 @@
+import { WORKSPACE_HOME } from "@/workspacePath"
 import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import { FormEvent, useEffect, useRef, useState } from "react"
 
@@ -116,8 +117,8 @@ function AuthShell({
         "
       >
         <div className="mb-7 text-center">
-          <Link
-            to="/"
+          <a
+            href="/"
             aria-label="Trimly home"
             className="
               inline-block
@@ -135,7 +136,7 @@ function AuthShell({
             "
           >
             <TrimlyLogo size={32} variant="symbol-with-wordmark" decorative />
-          </Link>
+          </a>
         </div>
 
         {children}
@@ -188,7 +189,7 @@ export function SignInPage() {
   }, [requiresTwoFactor, isSubmitting])
 
   function getDestination(): string {
-    return state?.from && state.from !== "/sign-in" ? state.from : "/"
+    return state?.from && state.from !== "/sign-in" ? state.from : WORKSPACE_HOME
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

@@ -3,7 +3,7 @@ import test from "node:test"
 import worker from "../../src/worker.ts"
 
 const origin = "https://trimly.s-ibrahim-devx.workers.dev"
-const product = origin + "/product/trimly"
+const product = origin + "/"
 const stub = {
   BACKEND_ORIGIN: "https://origin.invalid",
   ASSETS: { fetch: async () => new Response("<div id='root'></div>", {
@@ -14,7 +14,7 @@ const route = (path, method = "GET", host = origin) =>
   worker.fetch(new Request(host + path, { method }), stub)
 
 test("indexable marketing content is readable without scripts or authentication", async () => {
-  const response = await route("/product/trimly?source=share")
+  const response = await route("/?source=share")
   assert.equal(response.status, 200)
   assert.match(response.headers.get("content-type"), /^text\/html/)
   assert.equal(response.headers.get("x-robots-tag"), null)
@@ -22,13 +22,17 @@ test("indexable marketing content is readable without scripts or authentication"
   assert.ok(html.includes('<link rel="canonical" href="' + product + '">'))
   assert.match(html, /<h1>Short links with built-in click analytics<\/h1>/)
   assert.match(html, /href="\/sign-up"/)
-  assert.doesNotMatch(html, /<script\b/)
-  const head = await route("/product/trimly", "HEAD")
+  assert.doesNotMatch(html, /<script[^>]+src=/)
+  const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)/)[1])
+  assert.equal(data["@graph"].length,2)
+  assert.ok(data["@graph"].some(item => item["@type"] === "SoftwareApplication"))
+  assert.ok(data["@graph"].every(item => item.url === product))
+  assert.ok(data["@graph"].every(item => !item.aggregateRating && !item.review))
+  assert.ok(html.includes('href="/workspace/links"'))
+  const head = await route("/", "HEAD")
   assert.equal(head.status, 200)
   assert.equal(await head.text(), "")
-  const trailing = await route("/product/trimly/")
-  assert.equal(trailing.status, 308)
-  assert.equal(trailing.headers.get("location"), product)
+  assert.match(await (await route("/robots.txt")).text(), /Sitemap: https:\/\/trimly\.s-ibrahim-devx\.workers\.dev\/sitemap\.xml/)
 })
 
 test("sitemap contains only the canonical product page; workspace shell opts out", async () => {
@@ -36,15 +40,24 @@ test("sitemap contains only the canonical product page; workspace shell opts out
   assert.equal(response.status, 200)
   assert.match(response.headers.get("content-type"), /^application\/xml/)
   assert.deepEqual([...((await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g))].map(x => x[1]), [product])
-  for (const path of ["/", "/settings/profile-security", "/links/test"]) {
+  for (const path of ["/workspace/links", "/settings/profile-security", "/links/test"]) {
     const shell = await route(path)
     assert.equal(shell.status, 200)
     assert.equal(shell.headers.get("x-robots-tag"), "noindex", path)
   }
-  assert.doesNotMatch(await (await route("/product/trimly", "GET", "https://staging.invalid")).text(), /Short links with built-in click analytics/)
+  assert.doesNotMatch(await (await route("/", "GET", "https://staging.invalid")).text(), /Short links with built-in click analytics/)
 })
 
-test("existing short-link redirects are not replaced or marked noindex", async t => {
+test("the isolated preview is visible for testing but not eligible for indexing", async () => {
+  const env = {...stub, TRIMLY_SEO_PREVIEW: "true"}
+  const preview = await worker.fetch(new Request("https://staging.invalid/"),env)
+  assert.equal(preview.headers.get("x-robots-tag"),"noindex, nofollow")
+  assert.match(await preview.text(), /Short links with built-in click analytics/)
+  const robots = await worker.fetch(new Request("https://staging.invalid/robots.txt"),env)
+  assert.match(await robots.text(),/Disallow: \/$/m)
+})
+
+test("existing short-link redirects keep destinations and opt out of indexing", async t => {
   const previous = globalThis.fetch
   t.after(() => { globalThis.fetch = previous })
   globalThis.fetch = async req => {
@@ -54,5 +67,5 @@ test("existing short-link redirects are not replaced or marked noindex", async t
   const redirect = await route("/trimly")
   assert.equal(redirect.status, 302)
   assert.equal(redirect.headers.get("location"), "https://github.com/ibrahimBytes/trimly")
-  assert.equal(redirect.headers.get("x-robots-tag"), null)
+  assert.equal(redirect.headers.get("x-robots-tag"), "noindex")
 })

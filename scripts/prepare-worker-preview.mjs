@@ -34,7 +34,7 @@ export function preparePreview(productionConfig, env) {
   }
   return {
     ...productionConfig,
-    previews: { vars: { BACKEND_ORIGIN: origin.origin } },
+    previews: { vars: { BACKEND_ORIGIN: origin.origin, ...(env.TRIMLY_SEO_PREVIEW === "true" ? { TRIMLY_SEO_PREVIEW: "true" } : {}) } },
   }
 }
 

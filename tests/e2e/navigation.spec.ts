@@ -32,6 +32,6 @@ test.describe("application navigation", () => {
       .getByRole("link", { name: /Links|Trimly home/i })
       .first()
       .click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/workspace\/links$/)
   })
 })

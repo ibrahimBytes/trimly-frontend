@@ -17,9 +17,9 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": [
       "/",
-      "/product/trimly",
-      "/product/trimly/",
+      "/workspace/*",
       "/sitemap.xml",
+      "/robots.txt",
       "/sign-in",
       "/sign-in/",
       "/sign-up",

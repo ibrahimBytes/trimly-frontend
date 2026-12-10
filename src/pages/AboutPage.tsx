@@ -1,3 +1,4 @@
+import { WORKSPACE_HOME } from "@/workspacePath"
 import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import {
   ArrowLeft,
@@ -134,7 +135,7 @@ export function AboutPage() {
         <div className="mx-auto max-w-6xl px-6 pb-20 pt-8 sm:px-8 md:pb-28 md:pt-10">
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate(WORKSPACE_HOME)}
             className="
               group
               inline-flex
@@ -924,7 +925,7 @@ export function AboutPage() {
 
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate(WORKSPACE_HOME)}
             className="
               mt-8
               inline-flex
