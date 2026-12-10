@@ -26,6 +26,8 @@ const homepage = `<!doctype html>
 <meta name="description" content="${DESCRIPTION}">
 <link rel="canonical" href="${PRODUCT_URL}">
 <link rel="icon" href="/brand/trimly-favicon-v1.ico" sizes="48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/trimly-apple-touch-v1.png">
+<link rel="manifest" href="/brand/trimly-v1.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trimly">
 <meta property="og:title" content="${TITLE}">

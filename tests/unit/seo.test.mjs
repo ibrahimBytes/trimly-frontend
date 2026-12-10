@@ -22,6 +22,8 @@ test("indexable marketing content is readable without scripts or authentication"
   assert.ok(html.includes('<link rel="canonical" href="' + product + '">'))
   assert.match(html, /<h1>Short links with built-in click analytics<\/h1>/)
   assert.match(html, /href="\/sign-up"/)
+  assert.match(html, /rel="apple-touch-icon"[^>]*href="\/brand\/trimly-apple-touch-v1\.png"/)
+  assert.match(html, /rel="manifest" href="\/brand\/trimly-v1\.webmanifest"/)
   assert.doesNotMatch(html, /<script[^>]+src=/)
   const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)/)[1])
   assert.equal(data["@graph"].length,2)
