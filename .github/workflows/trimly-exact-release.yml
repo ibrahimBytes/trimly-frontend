@@ -37,13 +37,13 @@ jobs:
       - name: Check out the reviewed frontend
         uses: actions/checkout@v4
         with:
-          ref: 34e9627ead1510d64598b3964e1ec8abf60765fa
+          ref: ad193d96373e979dc310480226a293dbbd0a740c
           path: frontend
           persist-credentials: false
       - name: Assert immutable source inputs
         run: |
           test "$(git -C backend rev-parse HEAD)" = "d5297e5424fee7193914d4fed1080b985113681a"
-          test "$(git -C frontend rev-parse HEAD)" = "34e9627ead1510d64598b3964e1ec8abf60765fa"
+          test "$(git -C frontend rev-parse HEAD)" = "ad193d96373e979dc310480226a293dbbd0a740c"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -93,3 +93,41 @@ jobs:
         run: |
           npx --no-install playwright install --with-deps chromium
           npm run test:e2e -- --workers=1
+      - name: Verify the real Cloudflare router against the isolated backend
+        working-directory: frontend
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          NO_PROXY: '127.0.0.1,localhost'
+        run: |
+          set -e
+          npm install --prefix "$RUNNER_TEMP/trimly-wrangler" --no-audit --no-fund wrangler@4.172.1
+          "$RUNNER_TEMP/trimly-wrangler/node_modules/.bin/wrangler" dev --local --ip 127.0.0.1 --port 8787 --var BACKEND_ORIGIN:http://127.0.0.1:8080 --var TRIMLY_SEO_PREVIEW:true > "$RUNNER_TEMP/trimly-worker.log" 2>&1 &
+          worker=$!
+          trap 'kill "$worker" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/ -o "$RUNNER_TEMP/trimly-index.html"; then break; fi
+            kill -0 "$worker" || { tail -40 "$RUNNER_TEMP/trimly-worker.log"; exit 1; }
+            sleep 1
+          done
+          grep -q 'rel="manifest"' "$RUNNER_TEMP/trimly-index.html"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { randomBytes } from 'node:crypto'
+          const worker='http://127.0.0.1:8787'
+          const publicDestination='https://example.org/trimly-ci-routing'
+          const send=(path,body,token)=>fetch(worker+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
+          const user={email:'seo-ci-'+randomBytes(6).toString('hex')+'@example.test',password:'IsolatedCI!'+randomBytes(12).toString('hex')}
+          const registered=await send('/api/auth/register',user)
+          assert.equal(registered.status,201,'POST /api/auth/register must reach the API')
+          const {token}=await registered.json()
+          assert.ok(token)
+          const created=await send('/api/urls',{longUrl:publicDestination},token)
+          assert.equal(created.status,201)
+          const {shortCode}=await created.json()
+          assert.ok(shortCode)
+          const redirected=await fetch(worker+'/'+shortCode,{redirect:'manual',headers:{'Sec-Fetch-Mode':'navigate'}})
+          assert.equal(redirected.status,302,'Arbitrary short aliases must reach the Worker')
+          assert.equal(redirected.headers.get('location'),publicDestination)
+          assert.equal((await fetch(worker+'/brand/trimly-v1.webmanifest')).status,200)
+          console.log('PASS: real Worker asset routing, registration, link creation and redirect')
+          JS
