@@ -1,0 +1,133 @@
+name: Trimly exact release verification
+on:
+  push:
+    branches: [ci/trimly-exact-release-20261210]
+    paths: [.github/workflows/trimly-exact-release.yml]
+permissions:
+  contents: read
+jobs:
+  exact-shas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: trimly
+          POSTGRES_USER: trimly
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U trimly -d trimly"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - name: Check out the reviewed backend
+        uses: actions/checkout@v4
+        with:
+          repository: ibrahimBytes/trimly
+          ref: d5297e5424fee7193914d4fed1080b985113681a
+          path: backend
+          persist-credentials: false
+      - name: Check out the reviewed frontend
+        uses: actions/checkout@v4
+        with:
+          ref: ad193d96373e979dc310480226a293dbbd0a740c
+          path: frontend
+          persist-credentials: false
+      - name: Assert immutable source inputs
+        run: |
+          test "$(git -C backend rev-parse HEAD)" = "d5297e5424fee7193914d4fed1080b985113681a"
+          test "$(git -C frontend rev-parse HEAD)" = "ad193d96373e979dc310480226a293dbbd0a740c"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run backend tests
+        working-directory: backend
+        run: |
+          mvn --version
+          mvn -B test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run type checks, Worker tests and frontend build
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install tsc --noEmit
+          node --test tests/unit/*.test.mjs
+          npm run build
+      - name: Start isolated backend for browser tests
+        working-directory: backend
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/trimly
+          SPRING_DATASOURCE_USERNAME: trimly
+          SPRING_DATASOURCE_PASSWORD: ephemeral-ci-only
+          SPRING_DATA_REDIS_URL: redis://127.0.0.1:6379
+          TRIMLY_URL_CACHE_ENABLED: 'true'
+          TRIMLY_KAFKA_ANALYTICS_ENABLED: 'false'
+          MANAGEMENT_HEALTH_REDIS_ENABLED: 'true'
+          APP_PUBLIC_BASE_URL: http://localhost:8080
+          RATE_LIMIT: '100'
+        run: |
+          set -e
+          export JWT_SECRET="$(openssl rand -hex 48)"
+          mvn -B -DskipTests package
+          nohup java -jar target/URL-Shortener-0.0.1-SNAPSHOT.jar > "$RUNNER_TEMP/trimly-backend.log" 2>&1 </dev/null &
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then exit 0; fi
+            sleep 2
+          done
+          echo "Isolated backend did not become healthy."
+          exit 1
+      - name: Run complete Chromium regression suite
+        working-directory: frontend
+        env:
+          VITE_GOOGLE_CLIENT_ID: 348248999382-laf888ld20k50rbq4ogplbop4hsejvn6.apps.googleusercontent.com
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run test:e2e -- --workers=1
+      - name: Verify the real Cloudflare router against the isolated backend
+        working-directory: frontend
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          NO_PROXY: '127.0.0.1,localhost'
+        run: |
+          set -e
+          npm install --prefix "$RUNNER_TEMP/trimly-wrangler" --no-audit --no-fund wrangler@4.172.1
+          "$RUNNER_TEMP/trimly-wrangler/node_modules/.bin/wrangler" dev --local --ip 127.0.0.1 --port 8787 --var BACKEND_ORIGIN:http://127.0.0.1:8080 --var TRIMLY_SEO_PREVIEW:true > "$RUNNER_TEMP/trimly-worker.log" 2>&1 &
+          worker=$!
+          trap 'kill "$worker" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/ -o "$RUNNER_TEMP/trimly-index.html"; then break; fi
+            kill -0 "$worker" || { tail -40 "$RUNNER_TEMP/trimly-worker.log"; exit 1; }
+            sleep 1
+          done
+          grep -q 'rel="manifest"' "$RUNNER_TEMP/trimly-index.html"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { randomBytes } from 'node:crypto'
+          const worker='http://127.0.0.1:8787'
+          const publicDestination='https://example.org/trimly-ci-routing'
+          const send=(path,body,token)=>fetch(worker+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
+          const user={email:'seo-ci-'+randomBytes(6).toString('hex')+'@example.test',password:'IsolatedCI!'+randomBytes(12).toString('hex')}
+          const registered=await send('/api/auth/register',user)
+          assert.equal(registered.status,201,'POST /api/auth/register must reach the API')
+          const {token}=await registered.json()
+          assert.ok(token)
+          const created=await send('/api/urls',{longUrl:publicDestination},token)
+          assert.equal(created.status,201)
+          const {shortCode}=await created.json()
+          assert.ok(shortCode)
+          const redirected=await fetch(worker+'/'+shortCode,{redirect:'manual',headers:{'Sec-Fetch-Mode':'navigate'}})
+          assert.equal(redirected.status,302,'Arbitrary short aliases must reach the Worker')
+          assert.equal(redirected.headers.get('location'),publicDestination)
+          assert.equal((await fetch(worker+'/brand/trimly-v1.webmanifest')).status,200)
+          console.log('PASS: real Worker asset routing, registration, link creation and redirect')
+          JS
