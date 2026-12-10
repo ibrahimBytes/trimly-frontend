@@ -1,3 +1,5 @@
+import { keepAppShellOutOfSearch, publicSearchResponse } from "./seo.ts"
+
 interface Env {
   ASSETS: {
     fetch(request: Request): Promise<Response>
@@ -43,6 +45,9 @@ export default {
     const start = performance.now()
     const url = new URL(request.url)
 
+    const search = publicSearchResponse(url, request.method)
+    if (search) return search
+
     let response: Response
 
     if (url.pathname.startsWith("/api/")) {
@@ -68,6 +73,8 @@ export default {
 
     const workerDuration = performance.now() - start
     const headers = new Headers(response.headers)
+
+    keepAppShellOutOfSearch(url, headers)
 
     const existingServerTiming = headers.get("Server-Timing")
     const workerTiming = `worker;dur=${workerDuration.toFixed(1)}`
