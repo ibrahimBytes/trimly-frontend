@@ -1,3 +1,4 @@
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import {
   useCallback,
   useEffect,
@@ -809,7 +810,7 @@ export function AppHeader() {
             dark:text-[#F5F5F7]
           "
         >
-          Trimly
+          <TrimlyLogo size={24} variant="symbol-with-wordmark" decorative />
         </Link>
 
         <nav

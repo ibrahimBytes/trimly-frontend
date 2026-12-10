@@ -5,6 +5,12 @@ interface Env {
   BACKEND_ORIGIN: string
 }
 
+// These React routes previously returned an origin 404 on hard reload.
+const SPA_ENTRY_ROUTES = new Set([
+  "/sign-in", "/sign-up", "/analytics", "/settings",
+  "/about", "/help", "/terms", "/privacy",
+])
+
 function proxyToBackend(
   request: Request,
   env: Env,
@@ -46,6 +52,16 @@ export default {
       url.pathname.split("/").filter(Boolean).length === 1
     ) {
       response = await proxyToBackend(request, env, `/api/urls${url.pathname}`)
+      // Keep existing short links (including legacy aliases and redirects).
+      // An origin error must not be hidden behind a successful SPA response.
+      if (
+        response.status === 404 &&
+        (request.method === "GET" || request.method === "HEAD") &&
+        SPA_ENTRY_ROUTES.has(url.pathname.replace(/\/+$/, "").toLowerCase())
+      ) {
+        await response.body?.cancel()
+        response = await env.ASSETS.fetch(new Request(new URL("/", url), request))
+      }
     } else {
       response = await env.ASSETS.fetch(request)
     }

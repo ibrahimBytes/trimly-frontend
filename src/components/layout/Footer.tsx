@@ -1,3 +1,4 @@
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import { Link } from "react-router-dom"
 
 import { useTactile } from "@/hooks/useTactile"
@@ -123,7 +124,10 @@ export function Footer() {
             text-white/75
           "
         >
-          Built by Trimly. For what&apos;s next.
+          <span className="inline-flex items-center gap-1.5">
+            <TrimlyLogo size={16} decorative />
+            Built by Trimly. For what&apos;s next.
+          </span>
         </p>
 
         {/* Footer navigation */}

@@ -10,7 +10,7 @@ export function UnavailableSection({
 }: {
   title: string
   description: string
-  icon: ComponentType<{ size?: number className?: string }>
+  icon: ComponentType<{ size?: number; className?: string }>
   message: string
   detail?: string
 }) {

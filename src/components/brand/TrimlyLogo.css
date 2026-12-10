@@ -1,0 +1,20 @@
+.trimly-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .375em;
+  flex: none;
+  vertical-align: middle;
+  color: inherit;
+  white-space: nowrap;
+}
+.trimly-logo__symbol {
+  display: block;
+  flex: none;
+  width: var(--trimly-mark-size);
+  height: var(--trimly-mark-size);
+  object-fit: contain;
+}
+.trimly-logo__wordmark {
+  font: inherit;
+  color: inherit;
+}

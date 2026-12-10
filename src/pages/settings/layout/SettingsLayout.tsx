@@ -1,3 +1,4 @@
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import {
   Bell,
   Code2,
@@ -107,6 +108,7 @@ export function SettingsLayout() {
                       [
                         "trimly-settings-nav-link",
                         "tactile-button",
+                        "relative",
                         "flex",
                         "min-h-10",
                         "items-center",
@@ -157,6 +159,7 @@ export function SettingsLayout() {
           <aside className="hidden lg:block">
             <nav aria-label="Settings navigation" className="sticky top-6">
               <div className="mb-6 px-2">
+                <TrimlyLogo size={24} variant="symbol-with-wordmark" className="mb-2 text-[13px] font-semibold" />
                 <p
                   className="
                     text-[11px]

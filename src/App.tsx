@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ReactNode } from "react"
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
+import { lazy, Suspense, useState, type ReactNode } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 
 import { ProtectedRoute } from "@/auth/ProtectedRoute"
@@ -109,7 +110,7 @@ function PageFallback() {
       role="status"
       aria-label="Loading page"
     >
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-separator)] border-t-[var(--color-accent)]" />
+      <TrimlyLogo size={24} decorative className="motion-safe:animate-pulse" />
     </div>
   )
 }
@@ -125,6 +126,16 @@ function ApplicationLayout({ children }: { children: ReactNode }) {
 
       <MobileBottomNav />
     </div>
+  )
+}
+
+function ProfileSecurityWithFeedback() {
+  const [message, setMessage] = useState("")
+  return (
+    <>
+      <span role="status" className="sr-only">{message}</span>
+      <ProfileSecurityPage notify={setMessage} />
+    </>
   )
 }
 
@@ -159,13 +170,7 @@ function ProtectedApplication() {
 
               <Route
                 path="profile-security"
-                element={
-                  <ProfileSecurityPage
-                    notify={function (message: string): void {
-                      throw new Error("Function not implemented.")
-                    }}
-                  />
-                }
+                element={<ProfileSecurityWithFeedback />}
               />
 
               <Route path="link-defaults" element={<LinkDefaultsPage />} />

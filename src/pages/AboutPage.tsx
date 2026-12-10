@@ -1,3 +1,4 @@
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -898,7 +899,9 @@ export function AboutPage() {
 
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-6 py-24 text-center sm:px-8 sm:py-32">
-          <p className="text-[12px] font-medium text-[#86868B]">Trimly</p>
+          <p className="text-[12px] font-medium text-[#86868B]">
+            <TrimlyLogo size={24} variant="symbol-with-wordmark" />
+          </p>
 
           <h2
             className="

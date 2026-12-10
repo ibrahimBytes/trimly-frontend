@@ -1,3 +1,4 @@
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import { FormEvent, useEffect, useRef, useState } from "react"
 
 import { Link, useLocation, useNavigate } from "react-router-dom"
@@ -133,7 +134,7 @@ function AuthShell({
               focus-visible:ring-offset-2
             "
           >
-            Trimly
+            <TrimlyLogo size={32} variant="symbol-with-wordmark" decorative />
           </Link>
         </div>
 

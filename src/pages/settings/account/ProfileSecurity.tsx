@@ -330,8 +330,8 @@ export function AccountSection({
 
       <Card>
         <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-5">
-            <div className="relative">
+          <div className="flex min-w-0 items-center gap-5">
+            <div className="relative shrink-0">
               <Avatar
                 imageUrl={photo}
                 name={name}
@@ -349,12 +349,12 @@ export function AccountSection({
               </button>
             </div>
 
-            <div>
-              <p className="text-[16px] font-semibold text-[#1D1D1F]">
+            <div className="min-w-0">
+              <p className="text-[16px] font-semibold text-[#1D1D1F] [overflow-wrap:anywhere]">
                 {name || "Your account"}
               </p>
 
-              <p className="mt-0.5 text-sm text-[#6E6E73]">{email}</p>
+              <p className="mt-0.5 text-sm text-[#6E6E73] [overflow-wrap:anywhere]">{email}</p>
 
               <div className="mt-2.5">
                 <StatusBadge tone="success">

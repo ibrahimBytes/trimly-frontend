@@ -14,10 +14,10 @@ export type NavItem = {
   id: Section
   label: string
   description: string
-  icon: ComponentType<{ size?: number className?: string }>
+  icon: ComponentType<{ size?: number; className?: string }>
 }
 
-export const NAV_GROUPS: { label: string items: NavItem[] }[] = [
+export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Account",
     items: [

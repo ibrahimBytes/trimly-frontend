@@ -1,3 +1,4 @@
+import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import type { ReactNode } from "react"
 import { Navigate, useLocation } from "react-router-dom"
 
@@ -17,10 +18,9 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
       <div className="min-h-screen bg-white">
         <div className="flex min-h-screen items-center justify-center">
           <div
-            className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-separator)] border-t-[var(--color-accent)]"
-            role="status"
-            aria-label="Loading"
-          />
+            role="status" aria-label="Loading">
+            <TrimlyLogo size={24} decorative className="motion-safe:animate-pulse" />
+          </div>
         </div>
       </div>
     )
