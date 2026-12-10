@@ -14,7 +14,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ibrahimBytes/trimly
-          ref: 878d4b8b9d48faf2811833f99c74fa3694ccd154
+          ref: d5297e5424fee7193914d4fed1080b985113681a
           path: backend
           persist-credentials: false
       - name: Check out the reviewed frontend
@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Assert immutable source inputs
         run: |
-          test "$(git -C backend rev-parse HEAD)" = "878d4b8b9d48faf2811833f99c74fa3694ccd154"
+          test "$(git -C backend rev-parse HEAD)" = "d5297e5424fee7193914d4fed1080b985113681a"
           test "$(git -C frontend rev-parse HEAD)" = "8c9a8a0e3d3784561cee18ab2a1050c42b835e38"
       - uses: actions/setup-java@v4
         with:
