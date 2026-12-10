@@ -1,0 +1,19 @@
+{
+  "name": "trimly",
+  "compatibility_date": "2026-09-11",
+  "compatibility_flags": [
+    "assets_navigation_has_no_effect"
+  ],
+  "placement": {
+    "mode": "smart"
+  },
+  "main": "./src/worker.ts",
+  "vars": {
+    "BACKEND_ORIGIN": "https://trimly-backend-8k09.onrender.com"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  }
+} 

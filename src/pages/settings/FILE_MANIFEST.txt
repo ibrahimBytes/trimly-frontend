@@ -1,0 +1,13 @@
+/mnt/data/trimly-settings-architecture/FILE_MANIFEST.txt
+/mnt/data/trimly-settings-architecture/README.md
+/mnt/data/trimly-settings-architecture/settings/SettingsPage.tsx
+/mnt/data/trimly-settings-architecture/settings/account/ProfileSecurity.tsx
+/mnt/data/trimly-settings-architecture/settings/links/BrandedLinks.tsx
+/mnt/data/trimly-settings-architecture/settings/links/LinkDefaults.tsx
+/mnt/data/trimly-settings-architecture/settings/navigation.ts
+/mnt/data/trimly-settings-architecture/settings/shared/Modal.tsx
+/mnt/data/trimly-settings-architecture/settings/shared/UnavailableSection.tsx
+/mnt/data/trimly-settings-architecture/settings/shared/primitives.tsx
+/mnt/data/trimly-settings-architecture/settings/workspace/Billing.tsx
+/mnt/data/trimly-settings-architecture/settings/workspace/Developer.tsx
+/mnt/data/trimly-settings-architecture/settings/workspace/Notifications.tsx

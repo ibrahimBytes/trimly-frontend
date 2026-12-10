@@ -1,0 +1,11 @@
+{
+  "title": "Trimly",
+  "description": "Simple links for a more open internet.",
+  "language": "en",
+  "robots": {
+    "index": true
+  },
+  "accessibility": {
+    "addBypassLinks": false
+  }
+} 

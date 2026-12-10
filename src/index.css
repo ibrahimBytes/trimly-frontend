@@ -1,0 +1,3018 @@
+/*src/index.css*/ 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+/* Trimly explicit dark-mode variant */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ============================================================================
+ * TRIMLY — SEMANTIC COLOR SYSTEM
+ * ============================================================================
+ *
+ * Color is a communication layer:
+ *
+ *   Signal → Perception → Recognition → Meaning → Decision → Action
+ *
+ * PRINCIPLES
+ * ----------
+ * 1. Neutral by default.
+ * 2. Each appearance has one primary brand / interaction accent.
+ * 3. Green means success / healthy / completed.
+ * 4. Amber means warning / attention / needs review.
+ * 5. Red means error / failed / destructive.
+ * 6. Color must never be the only carrier of meaning.
+ * 7. Icons, labels, shapes, position, and state changes reinforce color.
+ * 8. Do not make every important component blue.
+ * 9. Do not use rainbow colors for ordinary interface elements.
+ * 10. Additional colors are reserved primarily for categorical data
+ *     visualizations.
+ *
+ *
+ * DARK MODE
+ * ---------
+ * Trimly supports an explicit Light / Dark / System preference. The root
+ * `.light` and `.dark` classes win; System follows the media query.
+ *
+ * Light:
+ *   prefers-color-scheme: light
+ *
+ * Dark:
+ *   prefers-color-scheme: dark
+ *
+ * Dark colors are semantic adaptations, NOT simple inversions of light colors.
+ *
+ *
+ * VISUAL HIERARCHY
+ * ----------------
+ *
+ * Light:
+ *
+ *   Background       #F2F2F7
+ *   Surface          #FFFFFF
+ *   Secondary        #F8F8FA
+ *   Tertiary         #E5E5EA
+ *
+ * Dark:
+ *
+ *   Base background  #000000
+ *   Surface          #0A0A0A
+ *   Elevated         #0D0D0D
+ *   Borders          #1F1F1F
+ *
+ * The interface should rely primarily on surface hierarchy and spacing,
+ * rather than heavy borders around every component.
+ */
+
+
+/* ==========================================================================
+   LIGHT APPEARANCE — SEMANTIC TOKENS
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ------------------------------------------------------------------------
+     Categorical / visualization palette
+     ------------------------------------------------------------------------
+     These colors are NOT general UI colors.
+     Use them only when a chart genuinely requires multiple categories.
+  ------------------------------------------------------------------------- */
+
+  --chart-red: #ff383c;
+  --chart-orange: #ff8d28;
+  --chart-yellow: #ffcc00;
+  --chart-green: #34c759;
+  --chart-mint: #00c8b3;
+  --chart-teal: #00c3d0;
+  --chart-cyan: #00c0e8;
+  --chart-blue: #007aff;
+  --chart-indigo: #6155f5;
+  --chart-purple: #cb30e0;
+  --chart-pink: #ff2d55;
+  --chart-brown: #ac7f5e;
+  --chart-neutral: #d1d5db;
+
+
+  /* ------------------------------------------------------------------------
+     Legacy aliases
+     ------------------------------------------------------------------------
+     Kept for existing chart / visualization code.
+     New interface code should use --chart-* names.
+  ------------------------------------------------------------------------- */
+
+  --color-red: var(--chart-red);
+  --color-orange: var(--chart-orange);
+  --color-yellow: var(--chart-yellow);
+  --color-green: var(--chart-green);
+  --color-mint: var(--chart-mint);
+  --color-teal: var(--chart-teal);
+  --color-cyan: var(--chart-cyan);
+  --color-blue: var(--chart-blue);
+  --color-indigo: var(--chart-indigo);
+  --color-purple: var(--chart-purple);
+  --color-pink: var(--chart-pink);
+  --color-brown: var(--chart-brown);
+
+
+  /* ------------------------------------------------------------------------
+     Application background hierarchy
+  ------------------------------------------------------------------------- */
+
+  --color-background: #ffffff;
+  --color-background-secondary: #fafafa;
+  --color-background-tertiary: #f5f5f5;
+
+
+  /* ------------------------------------------------------------------------
+     Surface hierarchy
+  ------------------------------------------------------------------------- */
+
+  --color-surface: #fafafa;
+  --color-surface-secondary: #f5f5f5;
+  --color-surface-tertiary: #f5f5f5;
+  --color-surface-elevated: #ffffff;
+
+
+  /* ------------------------------------------------------------------------
+     Text hierarchy
+  ------------------------------------------------------------------------- */
+
+  --color-text-primary: #171717;
+  --color-text-secondary: #666666;
+  --color-text-tertiary: #8e8e93;
+  --color-text-quaternary: #8e8e93;
+
+  --color-text-placeholder: #8e8e93;
+  --color-text-disabled: #8e8e93;
+
+  /*
+   * Interactive text / links.
+   * Blue communicates that something can be acted upon.
+   */
+  --color-text-link: #167a45;
+
+
+  /* ------------------------------------------------------------------------
+     Structural boundaries
+  ------------------------------------------------------------------------- */
+
+  --color-border: #e5e5e5;
+  --color-border-subtle: rgba(60, 60, 67, 0.12);
+
+  --color-separator: #e5e5e5;
+  --color-separator-subtle: rgba(60, 60, 67, 0.12);
+
+
+  /* ------------------------------------------------------------------------
+     Controls
+  ------------------------------------------------------------------------- */
+
+  --color-control-background: #ffffff;
+  --color-control-hover: #f5f5f5;
+  --color-control-active: #f5f5f5;
+  --color-control-disabled: #f5f5f5;
+
+  --color-control-text: #171717;
+  --color-control-text-disabled: #8e8e93;
+
+
+  /* ------------------------------------------------------------------------
+     TRIMLY PRIMARY BRAND / INTERACTION
+     ------------------------------------------------------------------------
+     Green is intentionally restricted to:
+       - primary actions
+       - selected navigation
+       - active controls
+       - links
+       - focus indicators
+       - important interactive affordances
+       - brand identity
+  ------------------------------------------------------------------------- */
+
+  --color-accent: #167a45;
+  --color-accent-hover: #12683b;
+  --color-accent-active: #0f5a32;
+
+  --color-accent-soft: rgba(22, 122, 69, 0.12);
+  --color-accent-subtle: rgba(22, 122, 69, 0.08);
+
+
+  /* ------------------------------------------------------------------------
+     SEMANTIC SUCCESS
+  ------------------------------------------------------------------------- */
+
+  --color-success: #34c759;
+  --color-success-subtle: rgba(52, 199, 89, 0.13);
+  --color-success-border: #cbe7d8;
+
+
+  /* ------------------------------------------------------------------------
+     SEMANTIC WARNING
+  ------------------------------------------------------------------------- */
+
+  --color-warning: #ff9500;
+  --color-warning-subtle: rgba(255, 149, 0, 0.14);
+
+
+  /* ------------------------------------------------------------------------
+     SEMANTIC ERROR / DESTRUCTIVE
+  ------------------------------------------------------------------------- */
+
+  --color-danger: #ff3b30;
+  --color-danger-subtle: rgba(255, 59, 48, 0.12);
+  --color-danger-border: #f0c7c7;
+
+
+  /* ------------------------------------------------------------------------
+     INFORMATION
+     ------------------------------------------------------------------------
+     Information intentionally shares the primary Trimly accent.
+     Avoid creating a competing "information blue".
+  ------------------------------------------------------------------------- */
+
+  --color-info: var(--color-accent);
+
+
+  /* ------------------------------------------------------------------------
+     Interaction feedback
+  ------------------------------------------------------------------------- */
+
+  --color-selection-background: rgba(22, 122, 69, 0.20);
+  --color-selection-text: #171717;
+
+  --color-focus: var(--color-accent);
+
+
+  /* ------------------------------------------------------------------------
+     Overlays / depth
+  ------------------------------------------------------------------------- */
+
+  --color-overlay: rgba(0, 0, 0, 0.40);
+  --color-overlay-light: rgba(0, 0, 0, 0.08);
+
+  --shadow-color: rgba(0, 0, 0, 0.15);
+}
+
+
+/* ==========================================================================
+   DARK APPEARANCE — SEMANTIC TOKENS
+   ==========================================================================
+   Dark Mode is deliberately NOT an inversion of the light palette.
+   Backgrounds become darker while foregrounds and interactive colors adapt
+   independently for legibility and perceptual hierarchy.
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+
+
+    /* ----------------------------------------------------------------------
+       Categorical / visualization palette
+    ----------------------------------------------------------------------- */
+
+    --chart-red: #ff4245;
+    --chart-orange: #ff9230;
+    --chart-yellow: #ffd600;
+    --chart-green: #30d158;
+    --chart-mint: #00dac3;
+    --chart-teal: #00d2e0;
+    --chart-cyan: #3cd3fe;
+    --chart-blue: #0a84ff;
+    --chart-indigo: #6d7cff;
+    --chart-purple: #db34f2;
+    --chart-pink: #ff375f;
+    --chart-brown: #b78a66;
+    --chart-neutral: #5f5f5f;
+
+
+    /* ----------------------------------------------------------------------
+       Legacy aliases
+    ----------------------------------------------------------------------- */
+
+    --color-red: var(--chart-red);
+    --color-orange: var(--chart-orange);
+    --color-yellow: var(--chart-yellow);
+    --color-green: var(--chart-green);
+    --color-mint: var(--chart-mint);
+    --color-teal: var(--chart-teal);
+    --color-cyan: var(--chart-cyan);
+    --color-blue: var(--chart-blue);
+    --color-indigo: var(--chart-indigo);
+    --color-purple: var(--chart-purple);
+    --color-pink: var(--chart-pink);
+    --color-brown: var(--chart-brown);
+
+
+    /* ----------------------------------------------------------------------
+       Base background hierarchy
+       ----------------------------------------------------------------------
+       Base is intentionally deepest.
+    ----------------------------------------------------------------------- */
+
+    --color-background: #000000;
+    --color-background-secondary: #0a0a0a;
+    --color-background-tertiary: #0d0d0d;
+
+
+    /* ----------------------------------------------------------------------
+       Surface hierarchy
+       ----------------------------------------------------------------------
+       Dark Mode uses brighter elevated surfaces to establish depth.
+    ----------------------------------------------------------------------- */
+
+    --color-surface: #0a0a0a;
+    --color-surface-secondary: #0d0d0d;
+    --color-surface-tertiary: #0d0d0d;
+    --color-surface-elevated: #0d0d0d;
+
+
+    /* ----------------------------------------------------------------------
+       Text hierarchy
+    ----------------------------------------------------------------------- */
+
+    --color-text-primary: #f5f5f5;
+    --color-text-secondary: #8a8a8a;
+    --color-text-tertiary: #5f5f5f;
+    --color-text-quaternary: #5f5f5f;
+
+    --color-text-placeholder: #5f5f5f;
+    --color-text-disabled: #5f5f5f;
+
+    --color-text-link: #167a45;
+
+
+    /* ----------------------------------------------------------------------
+       Structural boundaries
+    ----------------------------------------------------------------------- */
+
+    --color-border: #1f1f1f;
+    --color-border-subtle: #1f1f1f;
+
+    --color-separator: #1f1f1f;
+    --color-separator-subtle: #1f1f1f;
+
+
+    /* ----------------------------------------------------------------------
+       Controls
+    ----------------------------------------------------------------------- */
+
+    --color-control-background: #0a0a0a;
+    --color-control-hover: #0d0d0d;
+    --color-control-active: #0d0d0d;
+    --color-control-disabled: #0a0a0a;
+
+    --color-control-text: #f5f5f5;
+    --color-control-text-disabled: #5f5f5f;
+
+
+    /* ----------------------------------------------------------------------
+       TRIMLY PRIMARY BRAND / INTERACTION
+    ----------------------------------------------------------------------- */
+
+    --color-accent: #167a45;
+    --color-accent-hover: #1b8c51;
+    --color-accent-active: #12683b;
+
+    --color-accent-soft: rgba(22, 122, 69, 0.16);
+    --color-accent-subtle: rgba(22, 122, 69, 0.10);
+
+
+    /* ----------------------------------------------------------------------
+       SEMANTIC SUCCESS
+    ----------------------------------------------------------------------- */
+
+    --color-success: #30d158;
+    --color-success-subtle: rgba(48, 209, 88, 0.16);
+    --color-success-border: color-mix(in srgb, var(--color-success) 36%, var(--color-border));
+
+
+    /* ----------------------------------------------------------------------
+       SEMANTIC WARNING
+    ----------------------------------------------------------------------- */
+
+    --color-warning: #ff9f0a;
+    --color-warning-subtle: rgba(255, 159, 10, 0.17);
+
+
+    /* ----------------------------------------------------------------------
+       SEMANTIC ERROR / DESTRUCTIVE
+    ----------------------------------------------------------------------- */
+
+    --color-danger: #ff453a;
+    --color-danger-subtle: rgba(255, 69, 58, 0.16);
+    --color-danger-border: color-mix(in srgb, var(--color-danger) 36%, var(--color-border));
+
+
+    /* ----------------------------------------------------------------------
+       INFORMATION
+    ----------------------------------------------------------------------- */
+
+    --color-info: var(--color-accent);
+
+
+    /* ----------------------------------------------------------------------
+       Interaction feedback
+    ----------------------------------------------------------------------- */
+
+    --color-selection-background: rgba(22, 122, 69, 0.35);
+    --color-selection-text: #f5f5f5;
+
+    --color-focus: var(--color-accent);
+
+
+    /* ----------------------------------------------------------------------
+       Overlays / depth
+    ----------------------------------------------------------------------- */
+
+    --color-overlay: rgba(0, 0, 0, 0.60);
+    --color-overlay-light: rgba(245, 245, 245, 0.06);
+
+    --shadow-color: rgba(0, 0, 0, 0.50);
+  }
+}
+
+/* Explicit appearance selection takes precedence over the OS preference. */
+html.dark,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --chart-red: #ff4245;
+  --chart-orange: #ff9230;
+  --chart-yellow: #ffd600;
+  --chart-green: #30d158;
+  --chart-mint: #00dac3;
+  --chart-teal: #00d2e0;
+  --chart-cyan: #3cd3fe;
+  --chart-blue: #0a84ff;
+  --chart-indigo: #6d7cff;
+  --chart-purple: #db34f2;
+  --chart-pink: #ff375f;
+  --chart-brown: #b78a66;
+  --chart-neutral: #5f5f5f;
+  --color-background: #000000;
+  --color-background-secondary: #0a0a0a;
+  --color-background-tertiary: #0d0d0d;
+  --color-surface: #0a0a0a;
+  --color-surface-secondary: #0d0d0d;
+  --color-surface-tertiary: #0d0d0d;
+  --color-surface-elevated: #0d0d0d;
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #8a8a8a;
+  --color-text-tertiary: #5f5f5f;
+  --color-text-quaternary: #5f5f5f;
+  --color-text-placeholder: #5f5f5f;
+  --color-text-disabled: #5f5f5f;
+  --color-text-link: #167a45;
+  --color-border: #1f1f1f;
+  --color-border-subtle: #1f1f1f;
+  --color-separator: #1f1f1f;
+  --color-separator-subtle: #1f1f1f;
+  --color-control-background: #0a0a0a;
+  --color-control-hover: #0d0d0d;
+  --color-control-active: #0d0d0d;
+  --color-control-disabled: #0a0a0a;
+  --color-control-text: #f5f5f5;
+  --color-control-text-disabled: #5f5f5f;
+  --color-accent: #167a45;
+  --color-accent-hover: #1b8c51;
+  --color-accent-active: #12683b;
+  --color-accent-soft: rgba(22, 122, 69, 0.16);
+  --color-accent-subtle: rgba(22, 122, 69, 0.10);
+  --color-success: #30d158;
+  --color-success-subtle: rgba(48, 209, 88, 0.16);
+  --color-success-border: color-mix(in srgb, var(--color-success) 36%, var(--color-border));
+  --color-warning: #ff9f0a;
+  --color-warning-subtle: rgba(255, 159, 10, 0.17);
+  --color-danger: #ff453a;
+  --color-danger-subtle: rgba(255, 69, 58, 0.16);
+  --color-danger-border: color-mix(in srgb, var(--color-danger) 36%, var(--color-border));
+  --color-info: var(--color-accent);
+  --color-selection-background: rgba(22, 122, 69, 0.35);
+  --color-selection-text: #f5f5f5;
+  --color-overlay: rgba(0, 0, 0, 0.60);
+  --color-overlay-light: rgba(245, 245, 245, 0.06);
+  --shadow-color: rgba(0, 0, 0, 0.50);
+  --color-focus: var(--color-accent);
+}
+
+
+/* ==========================================================================
+   LEGACY UTILITY COMPATIBILITY BRIDGE
+   ==========================================================================
+   These mappings prevent old page-level colors from creating visual drift
+   while components are progressively migrated to semantic tokens.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   Neutral surfaces
+   ------------------------------------------------------------------------- */
+
+.bg-white {
+  background-color: var(--color-surface) !important;
+}
+
+[class*="bg-white/"] {
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) 90%,
+    transparent
+  ) !important;
+}
+
+.bg-\[\#F2FAF5\] {
+  background-color: var(--color-accent-soft) !important;
+}
+
+.bg-\[\#F1F8F3\],
+.bg-\[\#F2F8F4\] {
+  background-color: var(--color-success-subtle) !important;
+}
+
+.bg-\[\#FFF5F5\],
+.bg-\[\#FFF8F7\],
+.bg-\[\#FCEDEA\] {
+  background-color: var(--color-danger-subtle) !important;
+}
+
+.bg-zinc-50,
+[class*="bg-zinc-50"],
+.bg-\[\#F5F5F7\],
+.bg-\[\#FAFAFA\] {
+  background-color: var(--color-surface-secondary) !important;
+}
+
+.bg-zinc-100,
+[class*="bg-zinc-100"],
+.bg-\[\#E8E8ED\],
+.bg-\[\#F0F0F2\] {
+  background-color: var(--color-surface-tertiary) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Neutral text
+   ------------------------------------------------------------------------- */
+
+.text-zinc-900,
+[class*="text-zinc-900"],
+.text-\[\#1D1D1F\] {
+  color: var(--color-text-primary) !important;
+}
+
+.text-zinc-800,
+.text-zinc-700,
+.text-\[\#424245\],
+.text-\[\#4B4B50\] {
+  color: var(--color-text-secondary) !important;
+}
+
+.text-zinc-500 {
+  color: var(--color-text-secondary) !important;
+}
+
+.text-zinc-400,
+.text-\[\#6E6E73\],
+.text-\[\#86868B\],
+.text-\[\#A1A1A6\] {
+  color: var(--color-text-tertiary) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Neutral borders
+   ------------------------------------------------------------------------- */
+
+.border-zinc-200,
+.border-zinc-100,
+.border-\[\#D2D2D7\],
+.border-\[\#E8E8ED\],
+.border-\[\#E5E5E7\] {
+  border-color: var(--color-border-subtle) !important;
+}
+
+.border-\[\#CBE7D8\],
+.border-\[\#D2E7DA\],
+.border-\[\#DCE9E0\] {
+  border-color: var(--color-success-border) !important;
+}
+
+.border-\[\#F0C7C7\],
+.border-\[\#E5C9C5\] {
+  border-color: var(--color-danger-border) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Legacy Trimly green → active appearance accent
+   --------------------------------------------------------------------------
+   Older components used #167A45 as a brand color. It resolves to the
+   appearance-specific primary accent instead of creating a parallel color.
+   ------------------------------------------------------------------------- */
+
+.bg-\[\#167A45\] {
+  background-color: var(--color-accent) !important;
+}
+
+.text-\[\#167A45\] {
+  color: var(--color-accent) !important;
+}
+
+[class*="bg-[#167A45]/"] {
+  background-color: var(--color-accent-soft) !important;
+}
+
+[class*="focus:border-[#167A45]"]:focus {
+  border-color: var(--color-focus) !important;
+}
+
+[class*="focus:ring-[#167A45]"]:focus {
+  --tw-ring-color: var(--color-focus) !important;
+}
+
+[class*="focus-visible:ring-[#167A45]"]:focus-visible {
+  --tw-ring-color: var(--color-focus) !important;
+}
+
+[class*="border-t-[#167A45]"] {
+  border-top-color: var(--color-accent) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Success
+   ------------------------------------------------------------------------- */
+
+.bg-emerald-50 {
+  background-color: var(--color-success-subtle) !important;
+}
+
+.bg-emerald-500,
+.bg-emerald-600 {
+  background-color: var(--color-success) !important;
+}
+
+.text-emerald-800,
+.text-emerald-700 {
+  color: var(--color-success) !important;
+}
+
+.border-emerald-100,
+.border-emerald-200 {
+  border-color: var(--color-success-border) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Error / destructive
+   ------------------------------------------------------------------------- */
+
+.bg-red-50 {
+  background-color: var(--color-danger-subtle) !important;
+}
+
+.bg-red-100,
+.bg-\[\#FFF2F2\] {
+  background-color: var(--color-danger-subtle) !important;
+}
+
+.text-red-700,
+.text-red-600,
+.text-red-500,
+.text-\[\#8E2118\] {
+  color: var(--color-danger) !important;
+}
+
+.border-red-100,
+.border-red-200,
+.border-red-400,
+.border-\[\#E8C8C4\] {
+  border-color: var(--color-danger-border) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Remaining legacy values used by shared pages and controls
+   --------------------------------------------------------------------------
+   These preserve the existing UI while routing visual roles through the
+   semantic palette. The selectors intentionally target only color utilities;
+   no sizing, spacing, typography, or interaction behavior is changed.
+-------------------------------------------------------------------------- */
+
+.text-\[\#374151\] {
+  color: var(--color-text-secondary) !important;
+}
+
+.text-\[\#C7C7CC\] {
+  color: var(--color-text-tertiary) !important;
+}
+
+.bg-\[\#C7C7CC\] {
+  background-color: var(--color-text-tertiary) !important;
+}
+
+.border-\[\#C7C7CC\] {
+  border-color: var(--color-border) !important;
+}
+
+.hover\:border-\[\#C7C7CC\]:hover {
+  border-color: var(--color-border) !important;
+}
+
+.bg-\[\#F8F8F9\],
+.bg-\[\#FDFDFF\] {
+  background-color: var(--color-surface-secondary) !important;
+}
+
+.hover\:bg-\[\#EDEDEF\]:hover {
+  background-color: var(--color-control-hover) !important;
+}
+
+.bg-\[\#F4F9F5\] {
+  background-color: var(--color-success-subtle) !important;
+}
+
+.text-\[\#A33A3A\],
+.text-\[\#A35E58\],
+.text-\[\#C93434\],
+.text-\[\#D70015\] {
+  color: var(--color-danger) !important;
+}
+
+.bg-\[\#FFF2F2\] {
+  background-color: var(--color-danger-subtle) !important;
+}
+
+.focus-visible\:ring-\[\#D70015\]\/20:focus-visible,
+.focus-visible\:ring-\[\#B42318\]\/25:focus-visible {
+  --tw-ring-color: var(--color-danger) !important;
+}
+
+.bg-\[\#2E7D52\],
+.bg-\[\#147A4A\] {
+  background-color: var(--color-accent) !important;
+}
+
+.text-\[\#2E7D52\] {
+  color: var(--color-accent) !important;
+}
+
+.hover\:text-\[\#2E7D52\]:hover {
+  color: var(--color-accent) !important;
+}
+
+.hover\:bg-\[\#12683A\]:hover,
+.hover\:bg-\[\#126C42\]:hover {
+  background-color: var(--color-accent-hover) !important;
+}
+
+.active\:bg-\[\#0F5932\]:active,
+.active\:bg-\[\#0F5D39\]:active {
+  background-color: var(--color-accent-active) !important;
+}
+
+.focus-within\:border-\[\#2E7D52\]:focus-within,
+.focus\:border-\[\#2E7D52\]:focus {
+  border-color: var(--color-focus) !important;
+}
+
+.focus-within\:ring-\[\#2E7D52\]\/10:focus-within,
+.focus\:ring-\[\#2E7D52\]\/10:focus {
+  --tw-ring-color: var(--color-focus) !important;
+}
+
+.bg-\[\#34A853\] {
+  background-color: var(--color-success) !important;
+}
+
+
+/* ==========================================================================
+   DOCUMENT FOUNDATION
+   ========================================================================== */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+
+/*
+ * Let the browser know that the interface has a genuine light/dark system.
+ * This helps native controls and browser-rendered elements adapt correctly.
+ */
+html {
+  color-scheme: light;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+  }
+}
+
+
+/* ==========================================================================
+   BODY
+   ========================================================================== */
+
+body {
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+
+  background: var(--color-background);
+  color: var(--color-text-primary);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+/* ==========================================================================
+   LINKS
+   ========================================================================== */
+
+a {
+  color: var(--color-text-link);
+}
+
+
+/* ==========================================================================
+   TEXT SELECTION
+   ========================================================================== */
+
+::selection {
+  background: var(--color-selection-background);
+  color: var(--color-selection-text);
+}
+
+
+/* ==========================================================================
+   KEYBOARD FOCUS
+   ==========================================================================
+   Focus is a communication state.
+   It uses the Trimly accent but does not alter the surrounding component's
+   color identity.
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   FORM CONTROLS
+   ========================================================================== */
+
+input,
+select,
+textarea {
+  background: var(--color-control-background) !important;
+  color: var(--color-control-text) !important;
+  border-color: var(--color-border) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+
+/* ==========================================================================
+   REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   URL TYPOGRAPHY
+   ========================================================================== */ 
+.font-mono-url {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+
+/* ==========================================================================
+   SCROLLBAR
+   ========================================================================== */
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+} 
+
+
+/* ============================================================
+   TRIMLY MICRO-INTERACTION SYSTEM
+   ============================================================ */
+
+@keyframes trimly-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes trimly-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-3px);
+  }
+
+  50% {
+    transform: translateX(0);
+  }
+
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes trimly-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes trimly-sweep {
+  0% {
+    transform: translateX(-150%);
+  }
+
+  100% {
+    transform: translateX(450%);
+  }
+}
+
+@keyframes trimly-pulse-success {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(22, 122, 69, 0);
+  }
+
+  40% {
+    box-shadow:
+      0 0 0 5px rgba(22, 122, 69, 0.08);
+  }
+
+  100% {
+    box-shadow:
+      0 0 0 12px rgba(22, 122, 69, 0);
+  }
+}
+
+/*
+ * Better tactile behavior on touch devices.
+ *
+ * Prevents sticky hover states while preserving
+ * normal desktop hover interactions.
+ */
+@media (hover: none) and (pointer: coarse) {
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:active {
+    transition-duration: 80ms;
+  }
+}
+
+/*
+ * Respect users who prefer reduced motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ================================================================
+   TRIMLY — LINKS UX MICRO-INTERACTIONS
+   ================================================================ */
+
+.tactile-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tactile-button:active {
+  transform: scale(0.975);
+}
+
+.tactile-menu-item {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes trimly-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-success {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.005);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-row {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-spin-pulse {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-trimly-enter {
+  animation:
+    trimly-enter
+    220ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-panel {
+  animation:
+    trimly-panel
+    180ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-success {
+  animation:
+    trimly-success
+    360ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-menu {
+  transform-origin: top right;
+  animation:
+    trimly-menu
+    150ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-row {
+  animation:
+    trimly-row
+    260ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.trimly-shimmer-row {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      90deg,
+      #fafafa 0%,
+      #f1f1f3 45%,
+      #fafafa 70%
+    );
+  background-size: 220% 100%;
+  animation:
+    trimly-shimmer
+    1.2s
+    ease-in-out
+    infinite;
+}
+
+@keyframes trimly-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trimly-enter,
+  .animate-trimly-panel,
+  .animate-trimly-success,
+  .animate-trimly-menu,
+  .animate-trimly-row,
+  .trimly-shimmer-row {
+    animation: none !important;
+  }
+
+  .tactile-button {
+    transition: none !important;
+  }
+
+  .tactile-button:active {
+    transform: none;
+  }
+}
+
+/* ================================================================
+   TRIMLY — LINKS UX MICRO-INTERACTIONS
+   ================================================================ */
+
+.tactile-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tactile-button:active {
+  transform: scale(0.975);
+}
+
+.tactile-menu-item {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes trimly-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-success {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.005);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-row {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-spin-pulse {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-trimly-enter {
+  animation:
+    trimly-enter
+    220ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-panel {
+  animation:
+    trimly-panel
+    180ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-success {
+  animation:
+    trimly-success
+    360ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-menu {
+  transform-origin: top right;
+  animation:
+    trimly-menu
+    150ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-row {
+  animation:
+    trimly-row
+    260ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.trimly-shimmer-row {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      90deg,
+      #fafafa 0%,
+      #f1f1f3 45%,
+      #fafafa 70%
+    );
+  background-size: 220% 100%;
+  animation:
+    trimly-shimmer
+    1.2s
+    ease-in-out
+    infinite;
+}
+
+@keyframes trimly-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trimly-enter,
+  .animate-trimly-panel,
+  .animate-trimly-success,
+  .animate-trimly-menu,
+  .animate-trimly-row,
+  .trimly-shimmer-row {
+    animation: none !important;
+  }
+
+  .tactile-button {
+    transition: none !important;
+  }
+
+  .tactile-button:active {
+    transform: none;
+  }
+}
+
+/* ================================================================
+   TRIMLY — SETTINGS PREMIUM UX
+   ================================================================ */
+
+.tactile-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tactile-button:active {
+  transform: scale(0.975);
+}
+
+@keyframes trimly-settings-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-settings-card {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trimly-settings-feedback {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-settings-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes trimly-settings-modal-backdrop {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trimly-settings-modal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-trimly-settings-enter {
+  animation:
+    trimly-settings-enter
+    240ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-card {
+  animation:
+    trimly-settings-card
+    260ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-feedback {
+  animation:
+    trimly-settings-feedback
+    180ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-toast {
+  animation:
+    trimly-settings-toast
+    260ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-modal-backdrop {
+  animation:
+    trimly-settings-modal-backdrop
+    180ms
+    ease-out
+    both;
+}
+
+.animate-trimly-settings-modal {
+  animation:
+    trimly-settings-modal
+    240ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.trimly-settings-card:hover {
+  box-shadow:
+    0 5px 20px rgba(0,0,0,0.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trimly-settings-enter,
+  .animate-trimly-settings-card,
+  .animate-trimly-settings-feedback,
+  .animate-trimly-settings-toast,
+  .animate-trimly-settings-modal-backdrop,
+  .animate-trimly-settings-modal {
+    animation: none !important;
+  }
+
+  .tactile-button {
+    transition: none !important;
+  }
+
+  .tactile-button:active {
+    transform: none;
+  }
+
+  .trimly-settings-card:hover {
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.025);
+  }
+}
+
+/* ================================================================
+   TRIMLY — SETTINGS PREMIUM INTERACTION SYSTEM
+   ================================================================ */
+
+.tactile-button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.tactile-button:active {
+  transform: scale(0.975);
+}
+
+@keyframes trimly-settings-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-settings-feedback {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trimly-settings-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes trimly-settings-modal-backdrop {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trimly-settings-modal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-trimly-settings-enter {
+  animation:
+    trimly-settings-enter
+    240ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-feedback {
+  animation:
+    trimly-settings-feedback
+    180ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-toast {
+  animation:
+    trimly-settings-toast
+    260ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.animate-trimly-settings-modal-backdrop {
+  animation:
+    trimly-settings-modal-backdrop
+    180ms
+    ease-out
+    both;
+}
+
+.animate-trimly-settings-modal {
+  animation:
+    trimly-settings-modal
+    240ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+.trimly-settings-card:hover {
+  box-shadow:
+    0 5px 20px rgba(0,0,0,0.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-trimly-settings-enter,
+  .animate-trimly-settings-feedback,
+  .animate-trimly-settings-toast,
+  .animate-trimly-settings-modal-backdrop,
+  .animate-trimly-settings-modal {
+    animation: none !important;
+  }
+
+  .tactile-button {
+    transition: none !important;
+  }
+
+  .tactile-button:active {
+    transform: none;
+  }
+
+  .trimly-settings-card:hover {
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.025);
+  }
+}
+
+
+/* ==========================================================================
+
+   TRIMLY — PREMIUM THEME INTERACTION LAYER
+
+   This layer intentionally sits after the semantic palette.
+
+   The semantic variables above decide WHAT a color means.
+   This layer decides HOW appearance changes behave.
+
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   Explicit appearance metadata
+   -------------------------------------------------------------------------- */
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+
+/* --------------------------------------------------------------------------
+   Theme switching
+   --------------------------------------------------------------------------
+
+   The transition is applied only while the root is actively switching.
+
+   ThemeContext does not leave this class permanently enabled, so normal
+   interactions remain crisp and don't accidentally animate unrelated CSS.
+   -------------------------------------------------------------------------- */
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 140ms ease,
+    fill 140ms ease,
+    stroke 140ms ease,
+    box-shadow 180ms ease !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Native controls
+   -------------------------------------------------------------------------- */
+
+html,
+body {
+  accent-color: var(--color-accent);
+}
+
+button,
+input,
+select,
+textarea {
+  color-scheme: inherit;
+}
+
+
+/* --------------------------------------------------------------------------
+   Scrollbar — appearance aware
+   -------------------------------------------------------------------------- */
+
+html {
+  scrollbar-color:
+    var(--color-border)
+    var(--color-background);
+}
+
+
+/* Chromium / WebKit */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background:
+    var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid
+    var(--color-background);
+
+  border-radius: 999px;
+
+  background:
+    var(--color-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background:
+    var(--color-text-tertiary);
+}
+
+
+/* --------------------------------------------------------------------------
+   Selection
+   -------------------------------------------------------------------------- */
+
+html.dark ::selection {
+  background:
+    var(--color-selection-background);
+
+  color:
+    var(--color-selection-text);
+}
+
+
+/* --------------------------------------------------------------------------
+   Dark surface compatibility
+
+   Existing components throughout Trimly still contain some literal
+   Tailwind neutral utilities. These mappings allow the existing interface
+   to participate in dark mode without forcing every page to be rewritten.
+   -------------------------------------------------------------------------- */
+
+html.dark .bg-white {
+  background-color:
+    var(--color-surface) !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-zinc-50,
+html.dark .bg-neutral-50 {
+  background-color:
+    var(--color-surface-secondary) !important;
+}
+
+html.dark .bg-gray-100,
+html.dark .bg-zinc-100,
+html.dark .bg-neutral-100 {
+  background-color:
+    var(--color-surface-tertiary) !important;
+}
+
+html.dark .text-gray-900,
+html.dark .text-zinc-900,
+html.dark .text-neutral-900 {
+  color:
+    var(--color-text-primary) !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-zinc-700,
+html.dark .text-neutral-700 {
+  color:
+    var(--color-text-secondary) !important;
+}
+
+html.dark .text-gray-500,
+html.dark .text-zinc-500,
+html.dark .text-neutral-500 {
+  color:
+    var(--color-text-tertiary) !important;
+}
+
+html.dark .border-gray-200,
+html.dark .border-zinc-200,
+html.dark .border-neutral-200 {
+  border-color:
+    var(--color-border) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Common literal white opacity surfaces
+
+   Keep these subtle rather than making every translucent white surface
+   identical to the base surface.
+   -------------------------------------------------------------------------- */
+
+html.dark [class*="bg-white/"] {
+  background-color:
+    color-mix(
+      in srgb,
+      var(--color-surface-elevated) 88%,
+      transparent
+    ) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   Focus state
+
+   Focus should remain recognizable in both appearances.
+   -------------------------------------------------------------------------- */
+
+html.dark :focus-visible {
+  outline-color:
+    var(--color-focus);
+}
+
+
+/* --------------------------------------------------------------------------
+   Theme-aware input autofill
+
+   Prevent the browser's autofill background from becoming a bright
+   unrelated surface in dark mode.
+   -------------------------------------------------------------------------- */
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color:
+    var(--color-text-primary);
+
+  -webkit-box-shadow:
+    0 0 0 1000px
+    var(--color-control-background)
+    inset;
+
+  transition:
+    background-color 9999s ease-out;
+}
+
+
+/* --------------------------------------------------------------------------
+   Appearance-aware placeholder
+   -------------------------------------------------------------------------- */
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color:
+    var(--color-text-placeholder);
+}
+
+
+/* --------------------------------------------------------------------------
+   Theme-aware code blocks
+
+   Developer / API surfaces should feel intentionally elevated rather than
+   accidentally pure-white or pure-black.
+   -------------------------------------------------------------------------- */
+
+html.dark pre,
+html.dark code {
+  color:
+    var(--color-text-primary);
+}
+
+
+/* --------------------------------------------------------------------------
+   Theme switch tactile class
+
+   Components can use .theme-choice without needing to reinvent the press
+   behavior.
+   -------------------------------------------------------------------------- */
+
+.theme-choice {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transform-origin: center;
+}
+
+.theme-choice:active {
+  transform: scale(0.975);
+}
+
+
+/* --------------------------------------------------------------------------
+   Theme option selected indicator
+   -------------------------------------------------------------------------- */
+
+.theme-choice[data-selected="true"] {
+  box-shadow:
+    0 0 0 1px
+    var(--color-accent),
+    0 4px 14px
+    var(--color-accent-subtle);
+}
+
+
+/* --------------------------------------------------------------------------
+   Subtle appearance transition indicator
+
+   Useful when switching between Light / Dark / System in a settings page.
+   -------------------------------------------------------------------------- */
+
+@keyframes trimly-theme-confirm {
+  0% {
+    opacity: 0;
+    transform:
+      translateY(3px)
+      scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+.animate-trimly-theme-confirm {
+  animation:
+    trimly-theme-confirm
+    180ms
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+}
+
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+
+  .theme-choice:active {
+    transform: none;
+  }
+
+  .animate-trimly-theme-confirm {
+    animation: none !important;
+  }
+}
+
+
+/* ============================================================
+   TRIMLY — ACCOUNT MENU MICROINTERACTIONS
+   ============================================================ */
+
+@keyframes trimly-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.985);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.trimly-account-menu {
+  transform-origin: top right;
+  animation: trimly-menu-in 180ms cubic-bezier(.2,.8,.2,1);
+  will-change: transform, opacity;
+}
+
+.trimly-account-menu [role="menuitem"] {
+  position: relative;
+  transform: translateZ(0);
+}
+
+.trimly-account-menu [role="menuitem"]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.985);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.trimly-account-menu [role="menuitem"]:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.trimly-account-menu [role="menuitem"]:active {
+  transform: scale(.985);
+}
+
+.trimly-account-menu [role="menuitem"] > span {
+  transition:
+    transform 150ms cubic-bezier(.2,.8,.2,1),
+    background-color 150ms ease;
+}
+
+.trimly-account-menu [role="menuitem"]:hover > span {
+  transform: scale(1.035);
+}
+
+.trimly-account-menu [role="menuitem"]:active > span {
+  transform: scale(.94);
+}
+
+/* Subtle menu divider treatment */
+
+.trimly-account-menu > div[aria-hidden="true"] {
+  transition: opacity 180ms ease;
+}
+
+/* Better touch behavior */
+
+.trimly-account-menu,
+.trimly-account-menu [role="menuitem"],
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Avoid hover effects on touch-only devices */
+
+@media (hover: none) {
+  .trimly-account-menu [role="menuitem"]:hover > span {
+    transform: none;
+  }
+
+  .trimly-account-menu [role="menuitem"]:active > span {
+    transform: scale(.94);
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .trimly-account-menu {
+    animation: none;
+  }
+
+  .trimly-account-menu [role="menuitem"],
+  .trimly-account-menu [role="menuitem"]::after,
+  .trimly-account-menu [role="menuitem"] > span {
+    transition: none;
+  }
+}
+
+
+/* ============================================================
+   TRIMLY — FOOTER PREMIUM UX
+   ============================================================ */
+
+@keyframes trimly-footer-breathe {
+  0%,
+  100% {
+    transform: scale(1.015);
+  }
+
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes trimly-footer-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.trimly-footer {
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trimly-footer-bg {
+  transform: scale(1.015);
+  animation:
+    trimly-footer-breathe 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.trimly-footer-overlay {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.10) 0%,
+      rgba(0, 0, 0, 0.22) 52%,
+      rgba(0, 0, 0, 0.34) 100%
+    );
+}
+
+.trimly-footer-content {
+  animation:
+    trimly-footer-content-in 420ms
+    cubic-bezier(.2,.8,.2,1);
+}
+
+.trimly-footer-nav {
+  position: relative;
+}
+
+.trimly-footer-link {
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+}
+
+.trimly-footer-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: rgba(255,255,255,0.08);
+  opacity: 0;
+  transform: scale(.9);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+  pointer-events: none;
+}
+
+.trimly-footer-link:hover::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.trimly-footer-link:active::before {
+  opacity: 1;
+  transform: scale(.96);
+}
+
+.trimly-footer-link:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Keep the footer feeling responsive on touch devices */
+
+@media (hover: none) {
+  .trimly-footer-link:hover::before {
+    opacity: 0;
+    transform: scale(.9);
+  }
+
+  .trimly-footer-link:active::before {
+    opacity: 1;
+    transform: scale(.96);
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .trimly-footer-bg,
+  .trimly-footer-content {
+    animation: none;
+  }
+
+  .trimly-footer-link,
+  .trimly-footer-link::before,
+  .trimly-footer-link span {
+    transition: none;
+  }
+}
+/* ==========================================================================\
+   TRIMLY — CANONICAL INTERACTION / STATE SYSTEM
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Shared interaction primitives
+   -------------------------------------------------------------------------- */
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+[role="button"],
+a {
+  touch-action: manipulation;
+}
+
+/* --------------------------------------------------------------------------
+   SETTINGS NAVIGATION
+
+   Both class names are supported because older Settings markup used
+   .trimly-settings-nav-item while the current markup uses
+   .trimly-settings-nav-link. They intentionally share one visual contract.
+   -------------------------------------------------------------------------- */
+
+.trimly-settings-nav-item,
+.trimly-settings-nav-link {
+  color: var(--color-text-secondary);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.trimly-settings-nav-item > *,
+.trimly-settings-nav-link > *,
+.trimly-settings-nav-item svg,
+.trimly-settings-nav-link svg,
+.trimly-settings-nav-item span,
+.trimly-settings-nav-link span {
+  color: inherit;
+  stroke: currentColor;
+}
+
+/* Neutral hover: dark text on a neutral surface. */
+.trimly-settings-nav-item:hover,
+.trimly-settings-nav-link:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+}
+
+/* Selected navigation owns both foreground and background. */
+.trimly-settings-nav-item[aria-current="page"],
+.trimly-settings-nav-item[data-active="true"],
+.trimly-settings-nav-item.active,
+.trimly-settings-nav-link[aria-current="page"] {
+  color: #ffffff;
+  background-color: var(--color-accent);
+  border-color: transparent;
+  box-shadow: 0 2px 8px var(--color-accent-subtle);
+  transform: translateX(1px);
+}
+
+/* Selected + hover remains selected. Hover only moves to the accent hover tone. */
+.trimly-settings-nav-item[aria-current="page"]:hover,
+.trimly-settings-nav-item[data-active="true"]:hover,
+.trimly-settings-nav-item.active:hover,
+.trimly-settings-nav-link[aria-current="page"]:hover {
+  color: #ffffff;
+  background-color: var(--color-accent-hover);
+  border-color: transparent;
+  box-shadow: 0 2px 8px var(--color-accent-subtle);
+}
+
+/* Selected descendants can never become neutral/white-on-white. */
+.trimly-settings-nav-item[aria-current="page"] > *,
+.trimly-settings-nav-item[data-active="true"] > *,
+.trimly-settings-nav-item.active > *,
+.trimly-settings-nav-link[aria-current="page"] > *,
+.trimly-settings-nav-item[aria-current="page"] svg,
+.trimly-settings-nav-item[data-active="true"] svg,
+.trimly-settings-nav-item.active svg,
+.trimly-settings-nav-link[aria-current="page"] svg,
+.trimly-settings-nav-item[aria-current="page"] span,
+.trimly-settings-nav-item[data-active="true"] span,
+.trimly-settings-nav-item.active span,
+.trimly-settings-nav-link[aria-current="page"] span {
+  color: #ffffff;
+  stroke: currentColor;
+}
+
+/* Keyboard focus never destroys selected-state contrast. */
+.trimly-settings-nav-item:focus-visible,
+.trimly-settings-nav-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.trimly-settings-nav-item[aria-current="page"]:focus-visible,
+.trimly-settings-nav-item[data-active="true"]:focus-visible,
+.trimly-settings-nav-item.active:focus-visible,
+.trimly-settings-nav-link[aria-current="page"]:focus-visible {
+  color: #ffffff;
+  background-color: var(--color-accent);
+}
+
+/* Mobile navigation uses the same selected contract. */
+.trimly-settings-nav-link[data-settings-nav="mobile"][aria-current="page"],
+.trimly-settings-nav-link[data-settings-nav="mobile"][aria-current="page"]:hover {
+  color: #ffffff;
+  background-color: var(--color-accent);
+  box-shadow: 0 3px 10px var(--color-accent-subtle);
+  transform: none;
+}
+
+.trimly-settings-nav-link[data-settings-nav="mobile"]:hover:not([aria-current="page"]) {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+}
+
+.trimly-settings-nav-link svg {
+  color: currentColor;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   DARK APPEARANCE — NAVIGATION
+   -------------------------------------------------------------------------- */
+
+html.dark .trimly-settings-nav-item,
+html[data-theme="dark"] .trimly-settings-nav-item,
+html.dark .trimly-settings-nav-link,
+html[data-theme="dark"] .trimly-settings-nav-link {
+  color: var(--color-text-secondary);
+  background-color: transparent;
+}
+
+html.dark .trimly-settings-nav-item:hover,
+html[data-theme="dark"] .trimly-settings-nav-item:hover,
+html.dark .trimly-settings-nav-link:hover,
+html[data-theme="dark"] .trimly-settings-nav-link:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+}
+
+html.dark .trimly-settings-nav-item[aria-current="page"],
+html.dark .trimly-settings-nav-item[data-active="true"],
+html.dark .trimly-settings-nav-item.active,
+html[data-theme="dark"] .trimly-settings-nav-item[aria-current="page"],
+html[data-theme="dark"] .trimly-settings-nav-item[data-active="true"],
+html[data-theme="dark"] .trimly-settings-nav-item.active,
+html.dark .trimly-settings-nav-link[aria-current="page"],
+html[data-theme="dark"] .trimly-settings-nav-link[aria-current="page"] {
+  color: #ffffff;
+  background-color: var(--color-accent);
+}
+
+html.dark .trimly-settings-nav-item[aria-current="page"]:hover,
+html.dark .trimly-settings-nav-item[data-active="true"]:hover,
+html.dark .trimly-settings-nav-item.active:hover,
+html[data-theme="dark"] .trimly-settings-nav-item[aria-current="page"]:hover,
+html[data-theme="dark"] .trimly-settings-nav-item[data-active="true"]:hover,
+html[data-theme="dark"] .trimly-settings-nav-item.active:hover,
+html.dark .trimly-settings-nav-link[aria-current="page"]:hover,
+html[data-theme="dark"] .trimly-settings-nav-link[aria-current="page"]:hover {
+  color: #ffffff;
+  background-color: var(--color-accent-hover);
+}
+
+html.dark .trimly-settings-nav-item[aria-current="page"] > *,
+html.dark .trimly-settings-nav-item[data-active="true"] > *,
+html.dark .trimly-settings-nav-item.active > *,
+html[data-theme="dark"] .trimly-settings-nav-item[aria-current="page"] > *,
+html[data-theme="dark"] .trimly-settings-nav-item[data-active="true"] > *,
+html[data-theme="dark"] .trimly-settings-nav-item.active > *,
+html.dark .trimly-settings-nav-link[aria-current="page"] > *,
+html[data-theme="dark"] .trimly-settings-nav-link[aria-current="page"] > *,
+html.dark .trimly-settings-nav-item[aria-current="page"] svg,
+html.dark .trimly-settings-nav-item[data-active="true"] svg,
+html.dark .trimly-settings-nav-item.active svg,
+html[data-theme="dark"] .trimly-settings-nav-item[aria-current="page"] svg,
+html[data-theme="dark"] .trimly-settings-nav-item[data-active="true"] svg,
+html[data-theme="dark"] .trimly-settings-nav-item.active svg,
+html.dark .trimly-settings-nav-link[aria-current="page"] svg,
+html[data-theme="dark"] .trimly-settings-nav-link[aria-current="page"] svg {
+  color: #ffffff;
+  stroke: currentColor;
+}
+
+/* System appearance follows the same contract when no explicit theme wins. */
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item,
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-link {
+    color: var(--color-text-secondary);
+    background-color: transparent;
+  }
+
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item:hover,
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-link:hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-control-hover);
+  }
+
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item[aria-current="page"],
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item[data-active="true"],
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item.active,
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-link[aria-current="page"] {
+    color: #ffffff;
+    background-color: var(--color-accent);
+  }
+
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item[aria-current="page"]:hover,
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item[data-active="true"]:hover,
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-item.active:hover,
+  html:not(.light):not(.dark):not([data-theme="light"]):not([data-theme="dark"])
+  .trimly-settings-nav-link[aria-current="page"]:hover {
+    color: #ffffff;
+    background-color: var(--color-accent-hover);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SETTINGS ROWS
+   -------------------------------------------------------------------------- */
+
+.trimly-setting-row {
+  color: var(--color-text-primary);
+  background-color: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trimly-setting-row:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+}
+
+.trimly-setting-row:hover svg,
+.trimly-setting-row:hover span,
+.trimly-setting-row:hover p,
+.trimly-setting-row:hover h3,
+.trimly-setting-row:hover h4 {
+  color: inherit;
+}
+
+/* Legacy Tailwind hover utilities cannot create white neutral surfaces. */
+.trimly-settings .hover\:bg-white:hover,
+.trimly-settings .hover\:bg-gray-50:hover,
+.trimly-settings .hover\:bg-zinc-50:hover,
+.trimly-settings .hover\:bg-neutral-50:hover {
+  background-color: var(--color-control-hover) !important;
+}
+
+.trimly-settings .hover\:text-white:hover {
+  color: var(--color-text-primary) !important;
+}
+
+.trimly-settings .hover\:bg-white:hover > *,
+.trimly-settings .hover\:bg-gray-50:hover > *,
+.trimly-settings .hover\:bg-zinc-50:hover > *,
+.trimly-settings .hover\:bg-neutral-50:hover > * {
+  color: inherit;
+}
+
+html.dark .trimly-settings .hover\:bg-white:hover,
+html.dark .trimly-settings .hover\:bg-gray-50:hover,
+html.dark .trimly-settings .hover\:bg-zinc-50:hover,
+html.dark .trimly-settings .hover\:bg-neutral-50:hover,
+html[data-theme="dark"] .trimly-settings .hover\:bg-white:hover,
+html[data-theme="dark"] .trimly-settings .hover\:bg-gray-50:hover,
+html[data-theme="dark"] .trimly-settings .hover\:bg-zinc-50:hover,
+html[data-theme="dark"] .trimly-settings .hover\:bg-neutral-50:hover {
+  background-color: var(--color-control-hover) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* --------------------------------------------------------------------------
+   BUTTON STATE SYSTEM
+   -------------------------------------------------------------------------- */
+
+.trimly-button {
+  color: var(--color-control-text);
+  background-color: var(--color-control-background);
+  border-color: var(--color-border);
+}
+
+.trimly-button-primary {
+  color: #ffffff;
+  background-color: var(--color-accent);
+  border-color: transparent;
+  box-shadow: 0 2px 6px var(--color-accent-subtle);
+}
+
+.trimly-button-primary:hover {
+  color: #ffffff;
+  background-color: var(--color-accent-hover);
+}
+
+.trimly-button-primary:active {
+  color: #ffffff;
+  background-color: var(--color-accent-active);
+}
+
+.trimly-button-secondary {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-background);
+  border-color: var(--color-border);
+  box-shadow: 0 1px 2px var(--shadow-color);
+}
+
+.trimly-button-secondary:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+  border-color: var(--color-border);
+}
+
+.trimly-button-secondary:active {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-active);
+}
+
+.trimly-button-danger {
+  color: var(--color-danger);
+  background-color: var(--color-control-background);
+  border-color: var(--color-danger-border);
+}
+
+.trimly-button-danger:hover,
+.trimly-button-danger:active {
+  color: var(--color-danger);
+  background-color: var(--color-danger-subtle);
+}
+
+.trimly-button-ghost {
+  color: var(--color-text-secondary);
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.trimly-button-ghost:hover,
+.trimly-button-ghost:active {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+}
+
+.trimly-button:disabled,
+.trimly-button:disabled:hover,
+.trimly-button:disabled:active {
+  color: var(--color-control-text-disabled);
+  background-color: var(--color-control-disabled);
+  border-color: var(--color-border);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* Settings scope: neutral controls always keep their own foreground. */
+.trimly-settings button:hover {
+  color: inherit;
+}
+
+.trimly-settings .trimly-button-primary,
+.trimly-settings .trimly-button-primary:hover,
+.trimly-settings .trimly-button-primary:active,
+.trimly-settings .trimly-button-primary:focus-visible {
+  color: #ffffff !important;
+}
+
+.trimly-settings .trimly-button-primary {
+  background-color: var(--color-accent) !important;
+}
+
+.trimly-settings .trimly-button-primary:hover {
+  background-color: var(--color-accent-hover) !important;
+}
+
+.trimly-settings .trimly-button-primary:active {
+  background-color: var(--color-accent-active) !important;
+}
+
+.trimly-settings .trimly-button-secondary,
+.trimly-settings .trimly-button-secondary:hover,
+.trimly-settings .trimly-button-secondary:active {
+  color: var(--color-text-primary) !important;
+}
+
+.trimly-settings .trimly-button-secondary {
+  background-color: var(--color-control-background) !important;
+  border-color: var(--color-border) !important;
+}
+
+.trimly-settings .trimly-button-secondary:hover {
+  background-color: var(--color-control-hover) !important;
+}
+
+.trimly-settings .trimly-button-secondary:active {
+  background-color: var(--color-control-active) !important;
+}
+
+/* Active Tailwind utilities on ordinary controls remain semantic. */
+.trimly-settings .active\:text-white:active {
+  color: inherit !important;
+}
+
+.trimly-settings .active\:bg-white:active,
+.trimly-settings .active\:bg-gray-50:active,
+.trimly-settings .active\:bg-zinc-50:active,
+.trimly-settings .active\:bg-neutral-50:active {
+  background-color: var(--color-control-active) !important;
+}
+
+/* Active navigation wins over generic active utilities. */
+.trimly-settings .trimly-settings-nav-item[aria-current="page"]:active,
+.trimly-settings .trimly-settings-nav-item[data-active="true"]:active,
+.trimly-settings .trimly-settings-nav-item.active:active,
+.trimly-settings .trimly-settings-nav-link[aria-current="page"]:active {
+  color: #ffffff !important;
+  background-color: var(--color-accent-active) !important;
+}
+
+.trimly-settings .trimly-settings-nav-item[aria-current="page"]:active > *,
+.trimly-settings .trimly-settings-nav-item[data-active="true"]:active > *,
+.trimly-settings .trimly-settings-nav-item.active:active > *,
+.trimly-settings .trimly-settings-nav-link[aria-current="page"]:active > * {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   CODE COPY CONTROL
+   -------------------------------------------------------------------------- */
+
+.trimly-code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-text-secondary);
+  background-color: var(--color-control-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.trimly-code-copy svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+
+.trimly-code-copy:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-hover);
+}
+
+.trimly-code-copy:active {
+  color: var(--color-text-primary);
+  background-color: var(--color-control-active);
+  transform: scale(0.96);
+}
+
+.trimly-code-copy:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   LINKS INSIDE SETTINGS
+   -------------------------------------------------------------------------- */
+
+html.dark .trimly-settings a:hover,
+html[data-theme="dark"] .trimly-settings a:hover {
+  color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   TOUCH
+   -------------------------------------------------------------------------- */
+
+@media (hover: none) and (pointer: coarse) {
+  .trimly-settings-nav-item:active,
+  .trimly-settings-nav-link:active,
+  .trimly-setting-row:active,
+  .trimly-settings button:active {
+    transform: scale(0.985);
+  }
+
+  .trimly-settings-nav-item:not([aria-current="page"]):not([data-active="true"]):not(.active):hover,
+  .trimly-settings-nav-link:not([aria-current="page"]):hover {
+    color: inherit;
+    background-color: transparent;
+  }
+
+  .trimly-settings-nav-item[aria-current="page"]:active,
+  .trimly-settings-nav-item[data-active="true"]:active,
+  .trimly-settings-nav-item.active:active,
+  .trimly-settings-nav-link[aria-current="page"]:active {
+    color: #ffffff;
+    background-color: var(--color-accent-active);
+  }
+} 
+/* --------------------------------------------------------------------------
+   REDUCED MOTION — single canonical rule
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .trimly-settings-nav-item,
+  .trimly-settings-nav-link,
+  .trimly-setting-row,
+  .trimly-settings button,
+  .trimly-code-copy {
+    transition: none !important;
+  }
+
+  .trimly-settings-nav-item:active,
+  .trimly-settings-nav-link:active,
+  .trimly-setting-row:active,
+  .trimly-settings button:active,
+  .trimly-code-copy:active {
+    transform: none !important;
+  }
+} /* --------------------------------------------------------------------------
+   SETTINGS CTA LINKS
+   -------------------------------------------------------------------------- */
+
+/*
+ * CTA links are anchors, so the global `a { color: ... }` rule must not
+ * override their explicit button foreground.
+ */
+.trimly-settings .tactile-button {
+  color: #ffffff !important;
+  background-color: var(--color-accent);
+}
+
+.trimly-settings .tactile-button:hover {
+  color: #ffffff !important;
+  background-color: var(--color-accent-hover);
+}
+
+.trimly-settings .tactile-button:active {
+  color: #ffffff !important;
+  background-color: var(--color-accent-active);
+}
+
+.trimly-settings .tactile-button:focus-visible {
+  color: #ffffff !important;
+}
+.trimly-settings .tactile-button > *,
+.trimly-settings .tactile-button svg {
+  color: #ffffff !important;
+  stroke: currentColor;
+} 
+
+/* ==========================================================================
+   TRIMLY — ATMOSPHERIC EARTH FOOTER
+   ========================================================================== */
+
+.trimly-footer {
+  position: relative;
+  isolation: isolate;
+
+  /*
+   * The footer itself starts as the same surface as the page.
+   * The Earth is introduced progressively through the layers below.
+   */
+  background:
+    linear-gradient(
+      to bottom,
+      var(--color-background) 0%,
+      var(--color-background) 8%,
+      #020711 48%,
+      #020711 100%
+    );
+}
+
+
+/* --------------------------------------------------------------------------
+   PAGE → ATMOSPHERE TRANSITION
+   -------------------------------------------------------------------------- */
+
+.trimly-footer-transition {
+  background:
+    linear-gradient(
+      to bottom,
+      var(--color-background) 0%,
+      color-mix(
+        in srgb,
+        var(--color-background) 70%,
+        transparent
+      ) 22%,
+      transparent 72%,
+      transparent 100%
+    );
+
+  /*
+   * Prevents the transition layer from reading as a rectangular overlay.
+   */
+  opacity: 0.96;
+}
+
+
+/* --------------------------------------------------------------------------
+   EARTH IMAGE
+   -------------------------------------------------------------------------- */
+
+.trimly-footer-bg {
+  /*
+   * The image is deliberately allowed to sit slightly below the beginning
+   * of the footer. This makes the horizon feel like it is emerging rather
+   * than being placed underneath the page.
+   */
+  top: -12%;
+  height: 112%;
+
+  background-position:
+    center
+    68%;
+
+  transform:
+    scale(1.025);
+
+  /*
+   * Fade the upper part of the photograph into the page/atmosphere.
+   */
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 8%,
+      rgba(0, 0, 0, 0.25) 19%,
+      rgba(0, 0, 0, 0.72) 31%,
+      #000 43%,
+      #000 100%
+    );
+
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 8%,
+      rgba(0, 0, 0, 0.25) 19%,
+      rgba(0, 0, 0, 0.72) 31%,
+      #000 43%,
+      #000 100%
+    );
+
+  animation:
+    trimly-earth-drift
+    18s
+    ease-in-out
+    infinite alternate;
+}
+
+
+/* --------------------------------------------------------------------------
+   ATMOSPHERIC COLOR BLEND
+   -------------------------------------------------------------------------- */
+
+.trimly-footer-atmosphere {
+  background:
+    linear-gradient(
+      to bottom,
+      var(--color-background) 0%,
+      rgba(2, 7, 17, 0.16) 24%,
+      rgba(2, 7, 17, 0.42) 42%,
+      rgba(2, 7, 17, 0.08) 62%,
+      rgba(2, 7, 17, 0.18) 100%
+    );
+
+  /*
+   * Additional soft horizon glow.
+   */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+
+/* --------------------------------------------------------------------------
+   VERY SUBTLE EARTH MOVEMENT
+   -------------------------------------------------------------------------- */
+
+@keyframes trimly-earth-drift {
+  from {
+    transform:
+      scale(1.025)
+      translate3d(0, 0, 0);
+  }
+
+  to {
+    transform:
+      scale(1.045)
+      translate3d(0, -1.5%, 0);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   REDUCED MOTION
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .trimly-footer-bg {
+    animation: none;
+    transform: scale(1.025);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   MOBILE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .trimly-footer-bg {
+    top: -8%;
+    height: 108%;
+
+    background-position:
+      center
+      66%;
+  }
+
+  .trimly-footer-transition {
+    height: 8rem;
+  }
+} 

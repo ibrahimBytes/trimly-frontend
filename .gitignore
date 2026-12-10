@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials and secrets
+secrets/
+client_secret*.json
+.dev.vars*
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+
+# Deployment caches
+.wrangler/
+.vercel/
+
+# Testing artifacts
+playwright-report/
+test-results/
+test-logs/
+coverage/
+
+# Local backups
+.trimly-backup/
+.trimly-backups/
+*.bak
+*.backup
+
+# Local scripts and experimental projects
+Frontend-Bash-Codes/
+trimly-showcase/
+upgrade-*.sh
+test-client.sh
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
