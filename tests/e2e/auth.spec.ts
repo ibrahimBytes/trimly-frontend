@@ -40,13 +40,13 @@ test.describe("authentication", () => {
     await page.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD)
     await page.getByLabel("Confirm password").fill(E2E_PASSWORD)
     await page.getByRole("button", { name: "Create account" }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/workspace\/links$/)
 
     await signOut(page)
     await signIn(page, email)
 
     await page.reload()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/workspace\/links$/)
     await expect(
       page.getByRole("heading", { name: "Shorten a link" }),
     ).toBeVisible()

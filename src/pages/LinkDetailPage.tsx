@@ -1,3 +1,4 @@
+import { WORKSPACE_HOME } from "@/workspacePath"
 // src/pages/LinkDetailPage.tsx
 
 import { useCallback, useEffect, useState, type ReactNode } from "react"
@@ -999,7 +1000,7 @@ export function LinkDetailPage() {
   function handleBackToLinks() {
     tactile.light()
     setQrOpen(false)
-    navigate("/")
+    navigate(WORKSPACE_HOME)
   }
 
   function handleTabChange(tab: "details" | "analytics") {

@@ -1,3 +1,4 @@
+import { WORKSPACE_HOME } from "@/workspacePath"
 import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import {
   useCallback,
@@ -43,7 +44,7 @@ type AccountMenuItem = {
 const NAV_LINKS: readonly NavItem[] = [
   {
     label: "Links",
-    href: "/",
+    href: WORKSPACE_HOME,
     icon: Link2,
   },
   {
@@ -788,7 +789,7 @@ export function AppHeader() {
         "
       >
         <Link
-          to="/"
+          to={WORKSPACE_HOME}
           aria-label="Trimly home"
           className="
             shrink-0
@@ -830,7 +831,7 @@ export function AppHeader() {
               <NavLink
                 key={item.href}
                 to={item.href}
-                end={item.href === "/"}
+                end={item.href === WORKSPACE_HOME}
                 onPointerDown={() => tactile.light()}
                 className={({ isActive }) => getNavClassName(isActive)}
               >

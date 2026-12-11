@@ -1,3 +1,4 @@
+import { WORKSPACE_HOME } from "./workspacePath"
 import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import { lazy, Suspense, useState, type ReactNode } from "react"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
@@ -149,7 +150,8 @@ function ProtectedApplication() {
                 LINKS
             ================================================== */}
 
-            <Route path="/" element={<LinksPage />} />
+            <Route path="/" element={<Navigate to={WORKSPACE_HOME} replace />} />
+            <Route path={WORKSPACE_HOME} element={<LinksPage />} />
 
             {/* ==================================================
                 ANALYTICS
@@ -199,7 +201,7 @@ function ProtectedApplication() {
             <Route path="/links/:alias" element={<LinkDetailPage />} />
 
             {/* Unknown protected route */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to={WORKSPACE_HOME} replace />} />
           </Routes>
         </Suspense>
       </ApplicationLayout>

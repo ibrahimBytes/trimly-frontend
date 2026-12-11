@@ -2,13 +2,13 @@
 
 **Shorten long URLs, organize links, and track click activity from one workspace.**
 
-[Visit Trimly](https://trimly.s-ibrahim-devx.workers.dev/) · [Source code](https://github.com/ibrahimBytes/trimly-frontend) · [Browser testing guide](E2E.md)
+[Visit Trimly](https://trimly.s-ibrahim-devx.workers.dev/) · [Frontend source](https://github.com/ibrahimBytes/trimly-frontend) · [Backend source](https://github.com/ibrahimBytes/trimly) · [Browser testing guide](E2E.md)
 
 ## About
 
 Trimly is a web application for creating short URLs, managing custom aliases, and reviewing link analytics. This repository contains the **React frontend** and the **Cloudflare Worker** responsible for serving frontend assets and forwarding API and short-link requests to the backend.
 
-> **Branch scope:** This README describes the code on `main`. The separate [technical SEO review branch](https://github.com/ibrahimBytes/trimly-frontend/tree/review/trimly-technical-seo) contains proposed crawlable-homepage and indexing changes; those features are not part of this `main` branch. A Git branch does not, by itself, prove which Worker version currently serves production traffic.
+> **Release status:** This branch contains the technical SEO candidate. The existing branded production deployment is independent of this branch. The candidate is not approved for production until the [SEO release gates](docs/seo-release.md) and [branding and rollback checks](docs/trimly-brand-release.md) pass.
 
 ## Features
 
@@ -20,6 +20,7 @@ Trimly is a web application for creating short URLs, managing custom aliases, an
 - **Account settings:** Profile, password, link defaults, notifications, developer, and other settings screens.
 - **Responsive interface:** Desktop and mobile layouts, appearance preferences, and versioned official Trimly brand assets.
 - **QR code UI:** QR code support through `qrcode.react`.
+- **SEO candidate:** Public HTML with canonical metadata, Open Graph, structured data, a sitemap, and a robots policy.
 
 Some account, billing, developer, and branded-link views may represent settings or planned capabilities rather than independently enabled backend functionality. Server-side permissions and security rules are enforced by the backend.
 
@@ -47,6 +48,8 @@ Browser
    v
 Cloudflare Worker (src/worker.ts)
    |
+   +---- /, robots.txt, sitemap.xml -> SEO responses (src/seo.ts)
+   |
    +---- Static Vite assets --------> React application
    |
    +---- /api/* --------------------> Trimly backend API
@@ -55,6 +58,8 @@ Cloudflare Worker (src/worker.ts)
 ```
 
 The Worker forwards API requests to the configured `BACKEND_ORIGIN`. Single-segment paths other than `/` are initially handled as potential short-link redirects. Known SPA entry paths (such as `/sign-in` and `/sign-up`) fall back to the React shell **only** when the backend returns HTTP 404 for a GET/HEAD request. Existing successful short-link redirects retain priority over colliding frontend paths.
+
+The candidate serves its public homepage as HTML at `/`; authenticated users use `/workspace/links`. Cloudflare Access protects the preview, and app shells and preview pages have indexing controls. Requests to `/api/*` and potential aliases reach the Worker before the SPA fallback.
 
 The Worker adds `Server-Timing` and Trimly timing response headers for observing origin and edge request duration. These are measurements, not a performance guarantee.
 
@@ -72,7 +77,7 @@ The Worker adds `Server-Timing` and Trimly timing response headers for observing
 ```bash
 git clone https://github.com/ibrahimBytes/trimly-frontend.git
 cd trimly-frontend
-git switch main
+git switch review/trimly-technical-seo
 npm ci
 ```
 
@@ -165,6 +170,7 @@ See [E2E.md](E2E.md) for browser setup, prerequisites, and debugging options. No
 │   ├── pages/               # Links, analytics, auth, and settings
 │   ├── theme/               # Appearance handling
 │   ├── App.tsx              # React application routes
+│   ├── seo.ts              # Public HTML and search directives
 │   └── worker.ts            # Cloudflare edge request handler
 ├── tests/
 │   ├── e2e/                 # Real-browser integration tests
@@ -192,9 +198,11 @@ See [docs/trimly-brand-release.md](docs/trimly-brand-release.md) for deployment 
 
 ## Technical SEO Status
 
-The `main` branch is a React single-page application; it does **not** contain the dedicated server-rendered public homepage, canonical sitemap, or SEO Worker module proposed in the [technical SEO review branch](https://github.com/ibrahimBytes/trimly-frontend/tree/review/trimly-technical-seo).
+The SEO candidate adds crawlable HTML at `/`, the production canonical URL, page title and description, Open Graph metadata, and `WebSite` and `SoftwareApplication` JSON-LD. The sitemap lists only the canonical public root. `robots.txt` distinguishes the production site from the protected preview; app shells are not indexable.
 
-That work must pass staging security, routing, indexing, and regression gates before any production rollout. Google Search Console verification and sitemap submission should occur only after the approved release is deployed and independently verified.
+The candidate must pass staging security, routing, indexing, and regression gates before any production rollout. Google Search Console verification and sitemap submission should occur only after the approved release is deployed and independently verified.
+
+See [the SEO release plan](docs/seo-release.md) for preview checks, rollout, and measurement. A valid sitemap does not guarantee indexing or ranking.
 
 ## Maintainer
 

@@ -1,8 +1,11 @@
+import { keepAppShellOutOfSearch, publicSearchResponse } from "./seo.ts"
+
 interface Env {
   ASSETS: {
     fetch(request: Request): Promise<Response>
   }
   BACKEND_ORIGIN: string
+  TRIMLY_SEO_PREVIEW?: string
 }
 
 // These React routes previously returned an origin 404 on hard reload.
@@ -43,6 +46,9 @@ export default {
     const start = performance.now()
     const url = new URL(request.url)
 
+    const search = publicSearchResponse(url, request.method, env.TRIMLY_SEO_PREVIEW === "true")
+    if (search) return search
+
     let response: Response
 
     if (url.pathname.startsWith("/api/")) {
@@ -68,6 +74,13 @@ export default {
 
     const workerDuration = performance.now() - start
     const headers = new Headers(response.headers)
+
+    keepAppShellOutOfSearch(url, headers, env.TRIMLY_SEO_PREVIEW === "true")
+    if (response.status >= 300 && response.status < 400 &&
+        url.pathname !== "/" && url.pathname.split("/").filter(Boolean).length === 1 &&
+        response.headers.has("X-Trimly-Origin-Time")) {
+      headers.set("X-Robots-Tag", "noindex")
+    }
 
     const existingServerTiming = headers.get("Server-Timing")
     const workerTiming = `worker;dur=${workerDuration.toFixed(1)}`

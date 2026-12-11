@@ -29,7 +29,7 @@ test.describe("security boundaries", () => {
     await userB.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD)
     await userB.getByLabel("Confirm password").fill(E2E_PASSWORD)
     await userB.getByRole("button", { name: "Create account" }).click()
-    await expect(userB).toHaveURL(/\/$/)
+    await expect(userB).toHaveURL(/\/workspace\/links$/)
 
     const tokenB = await userB.evaluate(
       () => JSON.parse(localStorage.getItem("trimly.auth")!).token,

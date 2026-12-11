@@ -21,7 +21,7 @@ export async function signUp(page: Page, email = uniqueEmail()) {
     .getByRole("button", { name: "Create account", exact: true })
     .click()
 
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/workspace\/links$/)
 
   return email
 }
@@ -36,7 +36,7 @@ export async function signIn(page: Page, email: string) {
   await page.getByLabel("Password", { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole("button", { name: "Sign in" }).click()
 
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/workspace\/links$/)
   await expect(
     page.getByRole("heading", { name: "Shorten a link" }),
   ).toBeVisible()

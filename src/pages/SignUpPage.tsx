@@ -1,3 +1,4 @@
+import { WORKSPACE_HOME } from "@/workspacePath"
 import { TrimlyLogo } from "@/components/brand/TrimlyLogo"
 import { FormEvent, useState } from "react"
 
@@ -106,7 +107,7 @@ export function SignUpPage() {
         return
       }
 
-      navigate("/", { replace: true })
+      navigate(WORKSPACE_HOME, { replace: true })
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError("Unable to continue with Google. Please try again.")
@@ -153,7 +154,7 @@ export function SignUpPage() {
     try {
       await signUp(normalizedEmail, password)
 
-      navigate("/", {
+      navigate(WORKSPACE_HOME, {
         replace: true,
       })
     } catch (err) {
@@ -192,8 +193,8 @@ export function SignUpPage() {
       >
         {/* Apple-inspired brand */}
         <div className="mb-7 text-center">
-          <Link
-            to="/"
+          <a
+            href="/"
             aria-label="Trimly home"
             className="
               inline-block
@@ -211,7 +212,7 @@ export function SignUpPage() {
             "
           >
             <TrimlyLogo size={32} variant="symbol-with-wordmark" decorative />
-          </Link>
+          </a>
         </div>
 
         {/* Sign-up surface */}
