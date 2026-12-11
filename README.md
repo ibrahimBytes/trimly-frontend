@@ -1,135 +1,142 @@
 # Trimly — URL Shortener & Link Analytics
 
-**Create shorter links, manage custom aliases, and understand link activity in one dashboard.**
+**Shorten long URLs, organize links, and track click activity from one workspace.**
 
-[Live website](https://trimly.s-ibrahim-devx.workers.dev/) · [Frontend repository](https://github.com/ibrahimBytes/trimly-frontend) · [Backend repository](https://github.com/ibrahimBytes/trimly-backend)
+[Visit Trimly](https://trimly.s-ibrahim-devx.workers.dev/) · [Frontend source](https://github.com/ibrahimBytes/trimly-frontend) · [Backend source](https://github.com/ibrahimBytes/trimly) · [Browser testing guide](E2E.md)
 
-> **Release status:** This README documents the `review/trimly-technical-seo` candidate. The presence of code on this branch does **not** mean the SEO release is deployed to production. See [SEO release gates](docs/seo-release.md) and [branding/deployment gates](docs/trimly-brand-release.md).
+## About
 
-## Overview
+Trimly is a web application for creating short URLs, managing custom aliases, and reviewing link analytics. This repository contains the **React frontend** and the **Cloudflare Worker** responsible for serving frontend assets and forwarding API and short-link requests to the backend.
 
-Trimly is a web-based URL shortener with a React dashboard for managing links and viewing click analytics. The frontend runs on Cloudflare Workers with static Vite assets and an edge Worker that routes application requests to the backend.
+> **Release status:** This branch contains the technical SEO candidate. The existing branded production deployment is independent of this branch. The candidate is not approved for production until the [SEO release gates](docs/seo-release.md) and [branding and rollback checks](docs/trimly-brand-release.md) pass.
 
-### Features
+## Features
 
-- **URL shortening** with generated codes and available custom aliases.
-- **Link management** through an authenticated workspace, with per-link details.
-- **Click analytics** including total counts and activity over time.
-- **Account access** with email sign-in and Google authentication backed by server-side authentication flows.
-- **Security and settings** pages for account and workspace preferences.
-- **Responsive UI** with official Trimly branding, light/dark themes, favicon and PWA icon assets.
-- **Search-ready public homepage (review candidate)** with crawlable HTML, canonical metadata, Open Graph data, JSON-LD, `robots.txt`, and `sitemap.xml`.
+- **URL shortening:** Create short links and choose custom aliases where available.
+- **Link management:** View and manage links in your authenticated workspace.
+- **Analytics:** Inspect link activity and click trends in dashboards and link details.
+- **Authentication:** Email/password and Google sign-in flows backed by the Trimly API.
+- **Two-factor authentication:** Authenticator-based enrollment and verification, with recovery codes returned during setup.
+- **Account settings:** Profile, password, link defaults, notifications, developer, and other settings screens.
+- **Responsive interface:** Desktop and mobile layouts, appearance preferences, and versioned official Trimly brand assets.
+- **QR code UI:** QR code support through `qrcode.react`.
+- **SEO candidate:** Public HTML with canonical metadata, Open Graph, structured data, a sitemap, and a robots policy.
 
-Features that depend on the backend require a configured, reachable Trimly API. Authentication and authorization are enforced by the backend, not by client-side route guards alone.
+Some account, billing, developer, and branded-link views may represent settings or planned capabilities rather than independently enabled backend functionality. Server-side permissions and security rules are enforced by the backend.
 
 ## Tech Stack
 
-| Layer | Technology |
+| Component | Technology |
 | --- | --- |
-| UI | React 19, TypeScript, React Router 7 |
+| Frontend | React 19, TypeScript |
+| Routing | React Router 7 |
 | Styling | Tailwind CSS 4 |
-| Charts and icons | Recharts, Lucide React |
-| QR codes | qrcode.react |
-| Build tooling | Vite 8, npm |
-| Edge hosting | Cloudflare Workers and static assets |
-| Browser E2E testing | Playwright (Chromium) |
+| Charts | Recharts |
+| Icons | Lucide React |
+| QR rendering | qrcode.react |
+| Tooling | Vite 8, npm, oxfmt |
+| Hosting / edge routing | Cloudflare Workers and static assets |
+| Browser tests | Playwright, Chromium |
 
-The backend is a separate service; this repository contains the frontend and Cloudflare Worker entry point, not the backend implementation.
+The backend is a **separate service**. Database, cache, message-broker, authentication, and analytics persistence infrastructure are not implemented in this frontend repository.
 
-## Architecture
+## Request Architecture
 
 ```text
-Browser / crawler
-       |
-       v
+Browser
+   |
+   v
 Cloudflare Worker (src/worker.ts)
-       |
-       +-- Public SEO HTML, robots.txt, sitemap.xml (src/seo.ts)
-       |
-       +-- Static Vite assets / React application
-       |
-       +-- /api/* ----------------------> Trimly backend API
-       |
-       +-- /{shortCode} ----------------> Backend redirect handler
+   |
+   +---- /, robots.txt, sitemap.xml -> SEO responses (src/seo.ts)
+   |
+   +---- Static Vite assets --------> React application
+   |
+   +---- /api/* --------------------> Trimly backend API
+   |
+   +---- /{shortCode} --------------> Backend /api/urls/{shortCode}
 ```
 
-The Worker checks API paths first. A single-segment path is sent to the backend as `/api/urls/{shortCode}` so existing short links retain their backend redirect behavior. A limited set of known SPA entry paths can fall back to the React shell **only** when the backend returns a 404. Do not assume all SPA paths bypass the redirect handler.
+The Worker forwards API requests to the configured `BACKEND_ORIGIN`. Single-segment paths other than `/` are initially handled as potential short-link redirects. Known SPA entry paths (such as `/sign-in` and `/sign-up`) fall back to the React shell **only** when the backend returns HTTP 404 for a GET/HEAD request. Existing successful short-link redirects retain priority over colliding frontend paths.
 
-The candidate SEO implementation serves crawlable public HTML at `/`, while the authenticated links workspace uses `/workspace/links`. Search indexing directives intentionally keep app shells and preview environments out of search results.
+The candidate serves its public homepage as HTML at `/`; authenticated users use `/workspace/links`. Cloudflare Access protects the preview, and app shells and preview pages have indexing controls. Requests to `/api/*` and potential aliases reach the Worker before the SPA fallback.
 
-## Getting Started
+The Worker adds `Server-Timing` and Trimly timing response headers for observing origin and edge request duration. These are measurements, not a performance guarantee.
+
+## Local Development
 
 ### Prerequisites
 
-- Node.js and npm compatible with the Vite version in `package.json` (use a current supported Node.js LTS release).
-- A running Trimly backend for authentication, link creation and analytics.
-- Backend dependencies configured according to the backend repository.
+- Node.js compatible with the installed Vite version (prefer a current supported LTS release).
+- npm.
+- A locally running or appropriately isolated development Trimly backend for API-dependent actions.
+- Any PostgreSQL, Redis, and Kafka services required by that backend, configured separately.
 
-### Install and run locally
+### Clone and install
 
 ```bash
 git clone https://github.com/ibrahimBytes/trimly-frontend.git
 cd trimly-frontend
 git switch review/trimly-technical-seo
 npm ci
+```
+
+### Start the app
+
+```bash
 npm run dev
 ```
 
-The Vite development server defaults to **http://localhost:8443**. In development, `/api` is proxied to `http://localhost:8080` unless overridden.
+Open **http://localhost:8443**.
 
-To point the development proxy at another **trusted development/staging backend**, create a local `.env.local` file:
+Vite proxies `/api` to `http://localhost:8080` by default. To change the development API target, create `.env.local`:
 
 ```dotenv
 VITE_API_PROXY_TARGET=http://localhost:8080
 ```
 
-If Google sign-in is required for a local test, configure its **public** OAuth client ID as appropriate for the authorized local origin:
+For Google sign-in, configure the public OAuth client ID for the intended origin when needed:
 
 ```dotenv
-VITE_GOOGLE_CLIENT_ID=your_public_google_oauth_client_id
+VITE_GOOGLE_CLIENT_ID=your_public_google_client_id
 ```
 
-Do **not** put OAuth client secrets, JWT signing keys, database passwords, production tokens or Cloudflare API tokens in `VITE_*` variables: Vite exposes those values to browser bundles. Never commit local environment or credential files.
+**Security:** `VITE_*` values are visible in client-side builds. Never place OAuth client secrets, database credentials, JWT signing keys, Cloudflare tokens, or other private keys in them. Do not commit local credentials or environment files.
 
-### Build and preview
+### Production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-The production frontend bundle is written to `dist/`. The local Vite preview shows the built frontend; it is **not** a substitute for testing actual Cloudflare Worker routing and hosted SEO responses.
+The build produces the frontend asset directory `dist/`. Vite preview serves the built app locally but does **not** reproduce every Cloudflare Worker routing behavior.
 
-## Available Commands
+## Scripts
 
-| Command | Purpose |
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Start Vite development server |
-| `npm run build` | Build static frontend into `dist/` |
-| `npm run preview` | Preview the Vite build locally |
-| `npm run format` | Run `oxfmt` |
+| `npm run dev` | Run Vite development server |
+| `npm run build` | Create a frontend production build |
+| `npm run preview` | Preview built frontend locally |
+| `npm run format` | Run the oxfmt formatter |
 | `npm run test:e2e` | Run Playwright browser tests |
-| `npm run test:e2e:headed` | Run browser tests in headed mode |
-| `npm run test:e2e:ui` | Open Playwright test UI |
-| `npm run test:e2e:report` | Open latest Playwright HTML report |
+| `npm run test:e2e:headed` | Run browser tests with visible Chromium |
+| `npm run test:e2e:ui` | Open Playwright testing UI |
+| `npm run test:e2e:report` | Open Playwright HTML report |
 
-## Tests
+## Testing
 
-Install Playwright's Chromium browser once:
+Install the Chromium browser dependency and run tests:
 
 ```bash
 npx playwright install chromium
-```
-
-Run the real-browser suite:
-
-```bash
 npm run test:e2e
 ```
 
-The Playwright configuration launches/reuses the frontend at `http://localhost:8443` and expects the backend at `http://localhost:8080` by default. Tests exercise real backend flows rather than mocking the authentication and URL API.
+The Playwright configuration starts or reuses the local Vite server and expects a backend at `http://localhost:8080` by default. Tests exercise real authentication and link APIs, so use **isolated test services and accounts**, not production data.
 
-Optional overrides:
+To override test targets:
 
 ```bash
 E2E_FRONTEND_URL=http://localhost:8443 \
@@ -137,81 +144,68 @@ E2E_BACKEND_URL=http://localhost:8080 \
 npm run test:e2e
 ```
 
-Worker and SEO unit tests are also present as Node test modules:
+Run the Node-based Worker/preview unit tests separately:
 
 ```bash
 node --test tests/unit/*.test.mjs
 ```
 
-For additional prerequisites and modes, read [E2E.md](E2E.md). Use isolated development/staging services and test accounts: browser tests may create account and link data.
+See [E2E.md](E2E.md) for browser setup, prerequisites, and debugging options. No test pass is implied merely by the presence of test files.
 
-## SEO and Indexing
-
-The `review/trimly-technical-seo` branch introduces a public page rendered as HTML by the edge Worker rather than requiring crawlers to execute the React app.
-
-Implemented in `src/seo.ts` and `src/worker.ts`:
-
-- Canonical product root: `https://trimly.s-ibrahim-devx.workers.dev/`.
-- Public title, description, Open Graph metadata, and JSON-LD for `WebSite` and `SoftwareApplication`.
-- `/sitemap.xml` containing the canonical public root only.
-- `/robots.txt` with distinct production and preview behavior.
-- `X-Robots-Tag` controls for non-public app shells and preview pages.
-- Existing short-link redirects preserved through the backend-first route.
-
-**Important:** SEO implementation does not guarantee Google indexing or search ranking. The review candidate must pass release gates before production promotion. Google Search Console verification, sitemap submission and indexing checks are separate post-deployment steps.
-
-See [docs/seo-release.md](docs/seo-release.md) for the detailed rollout and measurement plan.
-
-## Cloudflare Configuration and Release Safety
-
-`wrangler.jsonc` defines the `trimly` Worker, its `src/worker.ts` entry point, static `dist/` assets, and a `BACKEND_ORIGIN` configuration. The development proxy target is different from the Worker backend-origin setting.
-
-**Never deploy this review branch directly over production without validating the exact commit.**
-
-1. Test in a protected Cloudflare preview against an isolated staging backend and separate data stores.
-2. Verify email authentication, Google OAuth with Trimly's own second factor, account protection, dashboard navigation, link creation, real redirects and analytics.
-3. Verify Worker routing, reserved aliases, sitemap/canonical/robots response headers, brand assets and staging isolation.
-4. Confirm the exact CI-tested SHA, the preview deployment, current live Worker version, permissions and rollback target.
-5. Promote only after all mandatory release gates pass, using the approved controlled production procedure. Stop on security, isolation or routing regressions.
-
-Preview setup, credential boundaries and rollback instructions are detailed in [docs/trimly-brand-release.md](docs/trimly-brand-release.md). **No deployment or production configuration change is part of this README update.**
-
-## Repository Structure
+## Repository Layout
 
 ```text
 .
-├── .figma/                 # Figma Make configuration and assets
-├── .github/workflows/      # Gated preview/CI workflow
-├── docs/                   # SEO, branding and deployment notes
-├── public/brand/           # Versioned logos, favicon and PWA icons
-├── scripts/                # Preview preparation scripts
+├── .github/workflows/       # Controlled preview and CI workflow
+├── .figma/                  # Figma Make site configuration
+├── docs/                    # Release and verification notes
+├── public/
+│   └── brand/               # Favicon, symbols, and PWA assets
+├── scripts/                 # Preview preparation tools
 ├── src/
-│   ├── api/                # API client and analytics API
-│   ├── auth/               # Authentication and route protection
-│   ├── components/         # Reusable UI and branding
-│   ├── pages/              # Authentication, analytics and settings
-│   ├── theme/              # Appearance preferences
-│   ├── App.tsx             # React routing
-│   ├── seo.ts              # Crawlable page and search directives
-│   └── worker.ts           # Cloudflare request routing
+│   ├── api/                 # API client and analytics integration
+│   ├── auth/                # Authentication and protected routes
+│   ├── components/          # Shared UI and branding
+│   ├── hooks/               # Reusable React hooks
+│   ├── pages/               # Links, analytics, auth, and settings
+│   ├── theme/               # Appearance handling
+│   ├── App.tsx              # React application routes
+│   ├── seo.ts              # Public HTML and search directives
+│   └── worker.ts            # Cloudflare edge request handler
 ├── tests/
-│   ├── e2e/                # Playwright browser journeys
-│   └── unit/               # Preview, SEO and Worker tests
-├── E2E.md                  # Browser E2E instructions
+│   ├── e2e/                 # Real-browser integration tests
+│   └── unit/                # Worker and preview tests
+├── E2E.md                   # Browser test documentation
 ├── package.json
 ├── playwright.config.ts
 ├── vite.config.ts
 └── wrangler.jsonc
 ```
 
-## Project Links
+## Cloudflare Deployment
 
-- [Trimly live URL](https://trimly.s-ibrahim-devx.workers.dev/)
-- [Frontend source](https://github.com/ibrahimBytes/trimly-frontend)
-- [Technical SEO review branch](https://github.com/ibrahimBytes/trimly-frontend/tree/review/trimly-technical-seo)
-- [Release validation](docs/seo-release.md)
-- [Browser test instructions](E2E.md)
+`wrangler.jsonc` configures the Worker named `trimly`, the `src/worker.ts` entry point, `dist/` assets, and the `BACKEND_ORIGIN` variable.
 
----
+**A README change does not deploy the application.** Cloudflare release operations must follow the separately approved preview and production procedure. Before any production promotion:
 
-Maintained by [ibrahimBytes](https://github.com/ibrahimBytes).
+1. Verify the exact tested commit and protected preview with an isolated staging backend.
+2. Verify email authentication, Google OAuth, Trimly's own 2FA, account authorization, short-link redirects, and analytics.
+3. Check responsive UI, brand assets, known deep-link reloads, and backend error handling.
+4. Record the active Worker version and traffic allocation, and confirm rollback eligibility.
+5. Stop the release if critical authentication, routing, or data-isolation checks fail.
+
+See [docs/trimly-brand-release.md](docs/trimly-brand-release.md) for deployment gating, credential separation, preview handling, and rollback considerations. Never expose credentials in source control, build logs, or public documentation.
+
+## Technical SEO Status
+
+The SEO candidate adds crawlable HTML at `/`, the production canonical URL, page title and description, Open Graph metadata, and `WebSite` and `SoftwareApplication` JSON-LD. The sitemap lists only the canonical public root. `robots.txt` distinguishes the production site from the protected preview; app shells are not indexable.
+
+The candidate must pass staging security, routing, indexing, and regression gates before any production rollout. Google Search Console verification and sitemap submission should occur only after the approved release is deployed and independently verified.
+
+See [the SEO release plan](docs/seo-release.md) for preview checks, rollout, and measurement. A valid sitemap does not guarantee indexing or ranking.
+
+## Maintainer
+
+Developed and maintained by [ibrahimBytes](https://github.com/ibrahimBytes).
+
+**Project:** [Trimly](https://trimly.s-ibrahim-devx.workers.dev/) — URL shortening and link analytics.
